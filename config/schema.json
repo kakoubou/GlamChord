@@ -77,6 +77,7 @@
       "adtof",
       "basic-pitch",
       "beat-this",
+      "bs-roformer",
       "btc",
       "transkun",
       "uvr"
@@ -95,6 +96,9 @@
        "type": "string"
       },
       "transkun": {
+       "type": "string"
+      },
+      "bs-roformer": {
        "type": "string"
       },
       "adtof": {
@@ -184,6 +188,7 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
+    "bs_roformer",
     "device",
     "overlap",
     "seed",
@@ -191,11 +196,59 @@
     "sources",
     "split",
     "stems_dir",
+    "tool",
     "uvr_path",
     "version",
     "weights"
    ],
    "properties": {
+    "tool": {
+     "type": "string"
+    },
+    "bs_roformer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "batch_size",
+      "code_path",
+      "device",
+      "fade_divisor",
+      "model_config",
+      "num_overlap",
+      "use_amp",
+      "version",
+      "weights"
+     ],
+     "properties": {
+      "code_path": {
+       "type": "string"
+      },
+      "weights": {
+       "type": "string"
+      },
+      "model_config": {
+       "type": "string"
+      },
+      "num_overlap": {
+       "type": "integer"
+      },
+      "fade_divisor": {
+       "type": "integer"
+      },
+      "batch_size": {
+       "type": "integer"
+      },
+      "use_amp": {
+       "type": "boolean"
+      },
+      "device": {
+       "type": "string"
+      },
+      "version": {
+       "type": "string"
+      }
+     }
+    },
     "uvr_path": {
      "type": "string"
     },

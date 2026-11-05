@@ -24,6 +24,7 @@ tools:
     basic-pitch: envs/basic-pitch/bin/python
     beat-this: envs/beat-this/bin/python
     transkun: envs/transkun/bin/python
+    bs-roformer: envs/bs-roformer/bin/python
     adtof: envs/adtof/bin/python
   musescore:
     app_id: org.musescore.MuseScore
@@ -45,6 +46,17 @@ prepare:
   sample_format: s16
 
 separate:
+  tool: bs-roformer      # bs-roformer or demucs
+  bs_roformer:
+    code_path: vendor/msst
+    weights: vendor/bs-roformer-sw/BS-Rofo-SW-Fixed.ckpt
+    model_config: vendor/bs-roformer-sw/BS-Rofo-SW-Fixed.yaml
+    num_overlap: 4
+    fade_divisor: 10
+    batch_size: 1
+    use_amp: true
+    device: cuda
+    version: BS-RoFormer SW Fixed 24e7d35e
   uvr_path: vendor/uvr
   weights: vendor/uvr/models/Demucs_Models/v3_v4_repo/5c90dfd2-34c22ccb.th
   stems_dir: stems

@@ -26,6 +26,9 @@ def run_doctor(root: Path) -> list[tuple[str, bool, str]]:
         rows.append((f"clone {name}", state is None, state or f"{spec['commit']} + {spec['patch'] or 'no patch'}"))
     for name, spec in vendor["weights"].items():
         dest = root / spec["dest"]
+        if "group" in spec and not dest.exists():
+            rows.append((f"weight {name}", True, f"optional, not installed: scripts/setup.sh {spec['group']}"))
+            continue
         ok = dest.exists() and file_hash(dest) == spec["sha256"]
         rows.append((f"weight {name}", ok, "checksum matches" if ok else f"missing or wrong: {dest}"))
     env = subprocess_env(root)

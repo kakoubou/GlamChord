@@ -78,8 +78,9 @@ def ensure_weight(root: Path, name: str, spec: dict) -> None:
             tmp.unlink()
             raise SystemExit(f"{name}: SHA-256 mismatch: got {actual}, expected {spec['sha256']}")
         tmp.replace(dest)
-    sidecar = root / spec["sidecar"]["path"]
-    sidecar.write_text(spec["sidecar"]["content"])
+    if "sidecar" in spec:
+        sidecar = root / spec["sidecar"]["path"]
+        sidecar.write_text(spec["sidecar"]["content"])
 
 
 def ensure_env(root: Path, name: str, spec: dict) -> None:
@@ -111,7 +112,8 @@ def main() -> int:
         if not spec["optional"] or name in requested:
             ensure_clone(root, name, spec)
     for name, spec in vendor["weights"].items():
-        ensure_weight(root, name, spec)
+        if "group" not in spec or spec["group"] in requested:
+            ensure_weight(root, name, spec)
     for name, spec in vendor["envs"].items():
         if not spec["optional"] or name in requested:
             ensure_env(root, name, spec)

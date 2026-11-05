@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import yaml
+
 from glamchord import chords as chordmod
 from glamchord import media
 from glamchord.constants import SCHEMA_VERSION
@@ -10,6 +12,9 @@ from glamchord.jsonio import read_json, write_json
 from glamchord.select import decide, max_window_rms
 from glamchord.song import Song
 from glamchord.tools import run_adapter
+
+
+BS_ROFORMER = "bs-roformer"
 
 
 def _stems(song: Song) -> list[str]:
@@ -34,11 +39,32 @@ def step_prepare(song: Song, source: Path) -> None:
                       action=lambda: media.prepare(source, song.dir, song.root, params))
 
 
+def _separate_bs_roformer(song: Song, params: dict, audio: str) -> str:
+    """The model's YAML uses python tuples, so read it here; adapters take JSON only (spec 5.3)."""
+    settings = params["bs_roformer"]
+    loader = type("TupleLoader", (yaml.SafeLoader,), {})
+    loader.add_constructor("tag:yaml.org,2002:python/tuple", lambda load, node: load.construct_sequence(node))
+    with (song.root / settings["model_config"]).open(encoding="utf-8") as handle:
+        model_config = yaml.load(handle, Loader=loader)
+    run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step="separate", env_name="bs-roformer",
+                adapter="bs_roformer_separate.py", params={
+                    "code_path": str(song.root / settings["code_path"]), "weights": str(song.root / settings["weights"]),
+                    "input": str(song.dir / audio), "out_dir": str(song.dir / params["stems_dir"]),
+                    "model": model_config["model"], "instruments": model_config["training"]["instruments"],
+                    "sample_rate": model_config["audio"]["sample_rate"], "chunk_size": model_config["audio"]["chunk_size"],
+                    "num_overlap": settings["num_overlap"], "fade_divisor": settings["fade_divisor"],
+                    "batch_size": settings["batch_size"], "use_amp": settings["use_amp"], "device": settings["device"],
+                    "seed": params["seed"]})
+    return settings["version"]
+
+
 def step_separate(song: Song) -> None:
     params = song.cfg["separate"]
     audio = song.cfg["prepare"]["audio_file"]
 
     def action() -> str:
+        if params["tool"] == BS_ROFORMER:
+            return _separate_bs_roformer(song, params, audio)
         run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step="separate", env_name="uvr",
                     adapter="demucs_separate.py", params={
                         "uvr_path": str(song.root / params["uvr_path"]), "weights": str(song.root / params["weights"]),
