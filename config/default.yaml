@@ -230,11 +230,16 @@ parts:
   piano:
     stem: piano
     display_instrument: piano
-    tool: transkun
+    tool: basic-pitch       # transkun is installed too, but on a real keyboard stem it gave only 44 ms fragments
     tool_params:
-      version: transkun 2
-      device: cuda
-      velocity_max: 127.0
+      version: basic-pitch 0.4.0
+      onset_threshold: 0.5
+      frame_threshold: 0.3
+      minimum_note_length: 60.0
+      minimum_frequency: 27.5
+      maximum_frequency: 4186.0
+      device: cuda          # used by transkun
+      velocity_max: 127.0   # used by transkun
     layout: grand
     show_chords: true
     midi_channel: 3
@@ -347,17 +352,6 @@ clean:
       lowest_midi: 21
   piano:
     <<: *clean_poly
-    harmonic_filter: false
-    redetect_filter: false
-    repeat_detection: false
-    high_amp: 0.2
-    drop_amp: 0.05
-    evidence:
-      enabled: false
-      file: none
-      array: none
-      frames_per_second: 86.13
-      lowest_midi: 21
   vocals:
     <<: *clean_poly
     redetect_filter: false
@@ -413,6 +407,8 @@ quantize:
     triplets: false
 
 notation:
+  stem_copy_file: stem.wav  # the separated audio, copied into each part's folder
+  chord_playback: false     # chord symbols stay on the page; MuseScore would otherwise sound them
   confidence_colors: true
   colors: {high: "", inferred: "#0066CC", low: "#E06C00"}
   compound_tempo: {beat_type: 8, round_digits: 1}

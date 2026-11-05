@@ -1,6 +1,9 @@
 """One instrument's steps: S6 transcribe, S7 clean, S8 quantize, S9 notate, plus rendering."""
 from __future__ import annotations
 
+import os
+import shutil
+
 import numpy as np
 
 from glamchord.clean import ActivationEvidence, clean_notes
@@ -10,7 +13,7 @@ from glamchord.notation.score import ScoreContext, apply_score
 from glamchord.parts.transcribe import part_dir, transcribe
 from glamchord.quantize import quantize_notes
 from glamchord.song import Song
-from glamchord.tools import musescore_convert
+from glamchord.tools import musescore_convert, silence_chord_symbols
 
 STEP_ORDER = ["transcribe", "clean", "quantize", "notate"]
 
@@ -39,6 +42,23 @@ def _forced(song: Song, step: str, from_step: str | None) -> bool:
     if song.force:
         return True
     return from_step is not None and STEP_ORDER.index(step) >= STEP_ORDER.index(from_step)
+
+
+def step_stem_copy(song: Song, instrument: str) -> None:
+    """Keep this part's separated audio next to its score, as an independent copy."""
+    stem = f"{song.cfg['separate']['stems_dir']}/{song.cfg['parts'][instrument]['stem']}.wav"
+    name = song.cfg["notation"]["stem_copy_file"]
+    target = part_dir(song, instrument) / name
+
+    def action() -> str:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(target.name + ".part")
+        shutil.copyfile(song.dir / stem, tmp)
+        os.replace(tmp, target)
+        return "copy"
+
+    song.manifest.run(f"parts.{instrument}.stem", inputs=[stem], outputs=[f"parts/{instrument}/{name}"], cfg=song.cfg,
+                      sections=["notation.stem_copy_file", f"parts.{instrument}.stem"], force=song.force, action=action)
 
 
 def step_transcribe(song: Song, instrument: str, from_step: str | None) -> None:
@@ -141,18 +161,21 @@ def step_render(song: Song, instrument: str) -> None:
         return song.cfg["tools"]["musescore"]["app_id"]
 
     song.manifest.run(f"parts.{instrument}.render", inputs=[f"{out}/part.musicxml"], outputs=outputs, cfg=song.cfg,
-                      sections=["tools.musescore"], force=song.force, action=action)
+                      sections=["tools.musescore", "notation.chord_playback"], force=song.force, action=action)
 
 
 def render_outputs(song: Song, source, targets: list, step: str) -> None:
     """The .mscz comes from MusicXML; other formats come from the .mscz, as a user would export them."""
     mscz, *others = targets
     musescore_convert(root=song.root, cfg=song.cfg, song_dir=song.dir, step=step, source=source, target=mscz)
+    if not song.cfg["notation"]["chord_playback"]:
+        silence_chord_symbols(mscz)
     for target in others:
         musescore_convert(root=song.root, cfg=song.cfg, song_dir=song.dir, step=step, source=mscz, target=target)
 
 
 def run_part_analysis(song: Song, instrument: str, from_step: str | None) -> None:
+    step_stem_copy(song, instrument)
     step_transcribe(song, instrument, from_step)
     step_clean(song, instrument, from_step)
     step_quantize(song, instrument, from_step)

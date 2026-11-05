@@ -98,6 +98,7 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
         if outside and not is_percussion:
             lines.append("- Notes outside the chord (reported, not changed): " + ", ".join(f"bar {b} ({s * HUNDRED:.0f}%)" for b, s in outside))
         lines.append(f"- Synthesized audio: `parts/{inst}/part.wav`")
+        lines.append(f"- Separated audio from the recording: `parts/{inst}/{cfg['notation']['stem_copy_file']}`")
     lines += ["", "## Full score", "", "- Score: `score/full.mscz`", "- Synthesized audio: `score/full.wav`",
               "- The full score is always rebuilt from the program's score data. Edits you make in `edited/` are not read in v1.", ""]
     return "\n".join(lines)

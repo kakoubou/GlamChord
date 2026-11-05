@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 from glamchord.config import load_env_settings
@@ -66,3 +67,22 @@ def musescore_convert(*, root: Path, cfg: dict, song_dir: Path, step: str, sourc
     run_logged(cmd, root=root, song_dir=song_dir, step=step, extra_env=ms["env"])
     if not target.exists() or target.stat().st_size == 0:
         raise ToolFailed(f"{step}: MuseScore produced no output at {target}. See logs/{step}.log")
+
+
+def silence_chord_symbols(mscz: Path) -> int:
+    """Keep chord symbols on the page but stop MuseScore from sounding them. Returns the number changed.
+
+    MuseScore plays chord symbols by default, which adds a chord sound that belongs to no instrument.
+    """
+    tmp = mscz.with_name(mscz.name + ".part")
+    changed = 0
+    with zipfile.ZipFile(mscz) as source, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as target:
+        for item in source.infolist():
+            data = source.read(item.filename)
+            if item.filename.endswith(".mscx"):
+                text = data.decode("utf-8")
+                changed += text.count("<Harmony>")
+                data = text.replace("<Harmony>", "<Harmony>\n<play>0</play>").encode("utf-8")
+            target.writestr(item, data)
+    tmp.replace(mscz)
+    return changed

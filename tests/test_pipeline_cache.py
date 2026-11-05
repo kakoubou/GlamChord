@@ -174,6 +174,38 @@ def test_json_contracts(song, name, required):
     jsonschema.validate(json.loads((song.dir / name).read_text()), schema)
 
 
+def test_stem_is_copied_into_the_part_folder_and_follows_changes(song, capsys):
+    stems = song.dir / song.cfg["separate"]["stems_dir"]
+    stems.mkdir()
+    (stems / "guitar.wav").write_bytes(b"first")
+    (stems / "bass.wav").write_bytes(b"other")
+    target = song.dir / "parts/guitar/stem.wav"
+    runner.step_stem_copy(song, "guitar")
+    assert target.read_bytes() == b"first" and not target.is_symlink()
+    assert target.stat().st_ino != (stems / "guitar.wav").stat().st_ino
+    capsys.readouterr()
+    runner.step_stem_copy(song, "guitar")
+    assert "[skip] parts.guitar.stem" in capsys.readouterr().out
+    (stems / "guitar.wav").write_bytes(b"second")
+    runner.step_stem_copy(song, "guitar")
+    assert target.read_bytes() == b"second"
+
+
+def test_chord_symbols_are_silenced_but_kept(tmp_path):
+    import zipfile
+    from glamchord.tools import silence_chord_symbols
+    path = tmp_path / "a.mscz"
+    body = "<Score><Harmony><root>1</root></Harmony><Chord/><Harmony><root>2</root></Harmony></Score>"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("a.mscx", body)
+        archive.writestr("audiosettings.json", "{}")
+    assert silence_chord_symbols(path) == 2
+    with zipfile.ZipFile(path) as archive:
+        text = archive.read("a.mscx").decode()
+        assert archive.read("audiosettings.json") == b"{}"
+    assert text.count("<Harmony>") == 2 and text.count("<play>0</play>") == 2 and "<root>1</root>" in text
+
+
 def test_clean_output_is_atomic_on_failure(song, monkeypatch):
     runner.step_clean(song, "guitar", None)
     path = song.dir / "parts/guitar/clean_notes.json"

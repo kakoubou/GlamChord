@@ -179,7 +179,7 @@ def step_merge(song: Song, instruments: list[str]) -> None:
         render_outputs(song, song.dir / xml, [song.dir / rel for rel in outputs], "merge.render")
         return song.cfg["tools"]["musescore"]["app_id"]
 
-    song.manifest.run("merge.render", inputs=[xml], outputs=outputs, cfg=song.cfg, sections=["tools.musescore"],
+    song.manifest.run("merge.render", inputs=[xml], outputs=outputs, cfg=song.cfg, sections=["tools.musescore", "notation.chord_playback"],
                       force=song.force, action=render)
 
 

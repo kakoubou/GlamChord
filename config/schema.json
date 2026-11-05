@@ -1059,12 +1059,32 @@
        "additionalProperties": false,
        "required": [
         "device",
+        "frame_threshold",
+        "maximum_frequency",
+        "minimum_frequency",
+        "minimum_note_length",
+        "onset_threshold",
         "velocity_max",
         "version"
        ],
        "properties": {
         "version": {
          "type": "string"
+        },
+        "onset_threshold": {
+         "type": "number"
+        },
+        "frame_threshold": {
+         "type": "number"
+        },
+        "minimum_note_length": {
+         "type": "number"
+        },
+        "minimum_frequency": {
+         "type": "number"
+        },
+        "maximum_frequency": {
+         "type": "number"
         },
         "device": {
          "type": "string"
@@ -2204,15 +2224,23 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
+    "chord_playback",
     "clefs",
     "colors",
     "compound_tempo",
     "confidence_colors",
     "fingering",
     "rhythm",
+    "stem_copy_file",
     "voices"
    ],
    "properties": {
+    "stem_copy_file": {
+     "type": "string"
+    },
+    "chord_playback": {
+     "type": "boolean"
+    },
     "confidence_colors": {
      "type": "boolean"
     },
