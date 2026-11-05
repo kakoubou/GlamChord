@@ -186,6 +186,7 @@
    "required": [
     "device",
     "overlap",
+    "seed",
     "shifts",
     "sources",
     "split",
@@ -211,6 +212,9 @@
      }
     },
     "shifts": {
+     "type": "integer"
+    },
+    "seed": {
      "type": "integer"
     },
     "overlap": {
@@ -2421,6 +2425,7 @@
      "type": "object",
      "additionalProperties": false,
      "required": [
+      "drum_hit_grid_ticks",
       "grand_lower_staff",
       "grand_lower_voice",
       "never_ticks",
@@ -2434,6 +2439,9 @@
        "type": "integer"
       },
       "never_ticks": {
+       "type": "integer"
+      },
+      "drum_hit_grid_ticks": {
        "type": "integer"
       },
       "second_voice": {
@@ -2480,6 +2488,7 @@
     "melody_part",
     "milliseconds_per_second",
     "min_notes_in_bar",
+    "percussion_parts",
     "top_bars",
     "top_list"
    ],
@@ -2501,6 +2510,12 @@
     },
     "melody_part": {
      "type": "string"
+    },
+    "percussion_parts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
     },
     "drop_reasons": {
      "type": "array",

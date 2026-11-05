@@ -73,7 +73,12 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
         lines += ["", f"## {inst} ({name})", ""]
         removed = ", ".join(f"{k} {stats[k]}" for k in params["drop_reasons"] if k in stats and stats[k])
         lines.append(f"- Raw notes {stats['raw']}; removed: {removed or 'none'}; kept {stats['kept']}; inferred {stats['inferred']}")
-        lines.append("- Confidence: " + ", ".join(f"{k} {v}" for k, v in sorted(part["confidence"].items())))
+        is_percussion = inst in params["percussion_parts"]
+        if is_percussion:
+            lines.append("- Confidence: not available. The drum tool gives every hit the same strength, so all hits are drawn black; "
+                         "black does not mean checked here. Listen for wrong drum types, especially toms and hi-hats.")
+        else:
+            lines.append("- Confidence: " + ", ".join(f"{k} {v}" for k, v in sorted(part["confidence"].items())))
         lines.append(f"- Timing offset removed: {part['offset_seconds'] * params['milliseconds_per_second']:.0f} ms; repeat groups: {part['repeat_groups']}")
         if part["unplayable"]:
             lines.append("- Unplayable notes (usually a transcription error): " + ", ".join(
@@ -88,9 +93,9 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
                        else "not triggered, pitches are as sung")
             lines.append(f"- This line is the vocal melody written for violin. Octave rule: {outcome}.")
         low, outside = bar_flags(quantized, chords_doc["chords"], context["bars"], params)
-        if low:
+        if low and not is_percussion:
             lines.append("- **Review first** (share not high-confidence): " + ", ".join(f"bar {b} ({s * HUNDRED:.0f}%)" for b, s in low))
-        if outside:
+        if outside and not is_percussion:
             lines.append("- Notes outside the chord (reported, not changed): " + ", ".join(f"bar {b} ({s * HUNDRED:.0f}%)" for b, s in outside))
         lines.append(f"- Synthesized audio: `parts/{inst}/part.wav`")
     lines += ["", "## Full score", "", "- Score: `score/full.mscz`", "- Synthesized audio: `score/full.wav`",

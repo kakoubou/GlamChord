@@ -44,7 +44,7 @@ def step_separate(song: Song) -> None:
                         "uvr_path": str(song.root / params["uvr_path"]), "weights": str(song.root / params["weights"]),
                         "input": str(song.dir / audio), "out_dir": str(song.dir / params["stems_dir"]),
                         "shifts": params["shifts"], "overlap": params["overlap"], "split": params["split"],
-                        "device": params["device"]})
+                        "device": params["device"], "seed": params["seed"]})
         return params["version"]
 
     song.manifest.run("separate", inputs=[audio], outputs=_stems(song), cfg=song.cfg, sections=["separate"],

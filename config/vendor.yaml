@@ -68,6 +68,7 @@ envs:
     python: "3.12"
     lock: envs/locks/adtof.txt
     editable: vendor/adtof-pytorch
+    restore_after_install: src/adtof_pytorch.egg-info   # tracked upstream; building rewrites it
     gpu_check: "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)"
     optional: true
 system_tools: [ffmpeg, ffprobe, git, uv, flatpak]

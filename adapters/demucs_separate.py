@@ -1,5 +1,6 @@
 """Run Demucs from vendor/uvr. Usage: <envs/uvr python> demucs_separate.py params.json"""
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -13,6 +14,10 @@ import torch
 from demucs.apply import apply_model
 from demucs.states import load_model
 
+# Demucs picks its time shifts at random; without a seed every run gives different stems.
+random.seed(params["seed"])
+np.random.seed(params["seed"])
+torch.manual_seed(params["seed"])
 device = params["device"]
 if device.startswith("cuda") and not torch.cuda.is_available():
     print("WARNING: GPU unavailable, falling back to CPU", file=sys.stderr)

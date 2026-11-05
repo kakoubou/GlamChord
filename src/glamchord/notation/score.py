@@ -153,9 +153,9 @@ def apply_score(quantized_notes: list[dict], *, instrument: str, definition: dic
         report["unplayable"] = [{"bar": n["bar"], "tick": n["start_tick"], "pitch": n["pitch"]}
                                 for n in notes if n["string"] is None]
     spell_all(notes, bars, timeline, octave_shift)
-    voices = _staff_layout(notes, part_params, params)
-
     table = value_table(shared.divisions)
+    voices = _staff_layout(notes, part_params, params, table)
+
     measures = []
     cursor = 0
     tempos = {mark["bar"]: mark["bpm"] for mark in context["tempo_marks"]}
@@ -204,7 +204,7 @@ def _staff_defs(definition: dict, tuning: list[int] | None) -> list[dict]:
     return staves
 
 
-def _staff_layout(notes: list[dict], part_params: dict, params: dict) -> list[dict]:
+def _staff_layout(notes: list[dict], part_params: dict, params: dict, table: dict) -> list[dict]:
     """Decide which voices exist on which staves for this part's layout."""
     layout = part_params["layout"]
     rules = params["voices"]
@@ -218,7 +218,7 @@ def _staff_layout(notes: list[dict], part_params: dict, params: dict) -> list[di
             specs.append({"staff": staff, "voice": base + 1, "intervals": lower, "primary": False, "required": False})
         return specs
     if layout == "percussion":
-        upper, lower = _split_drums(notes)
+        upper, lower = _split_drums(notes, rules["drum_hit_grid_ticks"], table)
         return [{"staff": 1, "voice": 1, "intervals": upper, "primary": True, "required": True},
                 {"staff": 1, "voice": rules["second_voice"], "intervals": lower, "primary": False, "required": False}]
     if layout == "mono":
@@ -245,19 +245,21 @@ def _playable(intervals: list[Interval]) -> list[Interval]:
     return result
 
 
-def _split_drums(notes: list[dict]) -> tuple[list[Interval], list[Interval]]:
-    """Cymbals up, drums down; each hit lasts until the next hit of its voice group."""
+def _split_drums(notes: list[dict], hit_grid: int, table: dict) -> tuple[list[Interval], list[Interval]]:
+    """Cymbals up, drums down. A hit is one attack: it ends by the next hit or grid line and has a single
+    written value, so it never needs a tie."""
+    plain = [length for length, value in table.items() if not value.tuplet]
     up: dict[int, list[dict]] = {}
     down: dict[int, list[dict]] = {}
     for note in notes:
         (up if note["drum"]["voice"] == 1 else down).setdefault(note["abs_start"], []).append(note)
-    def build(table: dict[int, list[dict]]) -> list[Interval]:
-        starts = sorted(table)
+    def build(hits: dict[int, list[dict]]) -> list[Interval]:
+        starts = sorted(hits)
         rows = []
         for i, start in enumerate(starts):
-            end = starts[i + 1] if i + 1 < len(starts) else max(n["abs_end"] for n in table[start])
-            end = min(end, max(n["abs_end"] for n in table[start]))
-            rows.append(Interval(start, end, table[start]))
+            end = starts[i + 1] if i + 1 < len(starts) else max(n["abs_end"] for n in hits[start])
+            end = min(end, max(n["abs_end"] for n in hits[start]), (start // hit_grid + 1) * hit_grid)
+            rows.append(Interval(start, start + max(v for v in plain if v <= end - start), hits[start]))
         return rows
     return build(up), build(down)
 

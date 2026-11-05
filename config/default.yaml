@@ -50,6 +50,7 @@ separate:
   stems_dir: stems
   sources: [drums, bass, other, vocals, guitar, piano]
   shifts: 2
+  seed: 42
   overlap: 0.5
   split: true
   device: cuda
@@ -444,6 +445,7 @@ notation:
   voices:
     sustain_voice_min_ticks: 12
     never_ticks: 1000000
+    drum_hit_grid_ticks: 12
     second_voice: 2
     tab_staff: 2
     tab_voice: 5
@@ -461,6 +463,7 @@ report:
   top_list: 20
   milliseconds_per_second: 1000.0
   melody_part: vocals
+  percussion_parts: [drums]
   drop_reasons: [range, short, merged, ghost, redetected, weak]
 
 evaluate:

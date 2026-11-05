@@ -248,6 +248,18 @@ def test_drums_use_unpitched_notes(cfg):
     _voice_totals_ok(score)
 
 
+def test_a_drum_hit_is_one_untied_note(cfg):
+    kit = {entry["midi"]: entry for entry in cfg["parts"]["drums"]["kit"]}
+    notes = [_note(9, 21, 35), _note(45, 60, 38), _note(60, 70, 42)]    # lengths cross a beat and a bar
+    for n in notes:
+        n["drum"] = kit[n["pitch"]]
+    score = _build(notes, simple_context([(4, 4), (4, 4)]), cfg, instrument="drums")
+    written = [n for m in score["measures"] for v in m["voices"] for e in v["events"] for n in e["notes"]]
+    assert len(written) == len(notes)
+    assert not any(n["tie_start"] or n["tie_stop"] for n in written)
+    _voice_totals_ok(score)
+
+
 # --- quantize ----------------------------------------------------------------
 
 def _q_params(cfg, instrument="guitar"):
