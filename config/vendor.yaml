@@ -1,0 +1,73 @@
+# Locked external code, weights, and tool environments. All paths are relative to the project root.
+schema_version: 1
+clones:
+  btc:
+    remote: https://github.com/jayg996/BTC-ISMIR19.git
+    commit: "2682317"
+    path: vendor/btc
+    patch: patches/btc.patch
+    verify_files: [test/btc_model_large_voca.pt, test.py]
+    optional: false
+  uvr:
+    remote: https://github.com/Anjok07/ultimatevocalremovergui.git
+    commit: "5517e0c"
+    path: vendor/uvr
+    patch: patches/uvr.patch
+    verify_files: [demucs/states.py]
+    optional: false
+  # Optional items are installed on request: scripts/setup.sh transkun adtof
+  adtof:
+    remote: https://github.com/xavriley/ADTOF-pytorch.git
+    commit: "85c192e"
+    path: vendor/adtof-pytorch
+    patch: null
+    verify_files: [pyproject.toml]
+    optional: true
+weights:
+  htdemucs_6s:
+    url: https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/5c90dfd2-34c22ccb.th
+    sha256: 34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd
+    size: 54996327
+    dest: vendor/uvr/models/Demucs_Models/v3_v4_repo/5c90dfd2-34c22ccb.th
+    sidecar:
+      path: vendor/uvr/models/Demucs_Models/v3_v4_repo/htdemucs_6s.yaml
+      content: "models: ['5c90dfd2']\n"
+envs:
+  btc:
+    path: envs/btc
+    python: "3.14"
+    lock: envs/locks/btc.txt
+    gpu_check: "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)"
+    optional: false
+  uvr:
+    path: envs/uvr
+    python: "3.12"
+    lock: envs/locks/uvr.txt
+    gpu_check: "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)"
+    optional: false
+  basic-pitch:
+    path: envs/basic-pitch
+    python: "3.11"
+    lock: envs/locks/basic-pitch.txt
+    gpu_check: null
+    optional: false
+  beat-this:
+    path: envs/beat-this
+    python: "3.12"
+    lock: envs/locks/beat-this.txt
+    gpu_check: "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)"
+    optional: false
+  transkun:
+    path: envs/transkun
+    python: "3.12"
+    lock: envs/locks/transkun.txt
+    gpu_check: "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)"
+    optional: true
+  adtof:
+    path: envs/adtof
+    python: "3.12"
+    lock: envs/locks/adtof.txt
+    editable: vendor/adtof-pytorch
+    gpu_check: "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)"
+    optional: true
+system_tools: [ffmpeg, ffprobe, git, uv, flatpak]

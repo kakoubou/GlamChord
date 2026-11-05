@@ -1,0 +1,2529 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "chords",
+  "clean",
+  "context",
+  "env_paths",
+  "env_values",
+  "evaluate",
+  "instruments",
+  "merge",
+  "notation",
+  "parts",
+  "paths",
+  "prepare",
+  "quantize",
+  "report",
+  "score",
+  "select",
+  "separate",
+  "tools"
+ ],
+ "properties": {
+  "env_paths": {
+   "type": "object"
+  },
+  "env_values": {
+   "type": "object"
+  },
+  "paths": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "outputs_root",
+    "overrides",
+    "song_config"
+   ],
+   "properties": {
+    "outputs_root": {
+     "type": "string"
+    },
+    "song_config": {
+     "type": "string"
+    },
+    "overrides": {
+     "type": "string"
+    }
+   }
+  },
+  "score": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "divisions"
+   ],
+   "properties": {
+    "divisions": {
+     "type": "integer"
+    }
+   }
+  },
+  "tools": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "btc",
+    "env_python",
+    "musescore"
+   ],
+   "properties": {
+    "env_python": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "adtof",
+      "basic-pitch",
+      "beat-this",
+      "btc",
+      "transkun",
+      "uvr"
+     ],
+     "properties": {
+      "btc": {
+       "type": "string"
+      },
+      "uvr": {
+       "type": "string"
+      },
+      "basic-pitch": {
+       "type": "string"
+      },
+      "beat-this": {
+       "type": "string"
+      },
+      "transkun": {
+       "type": "string"
+      },
+      "adtof": {
+       "type": "string"
+      }
+     }
+    },
+    "musescore": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "app_id",
+      "command",
+      "env"
+     ],
+     "properties": {
+      "app_id": {
+       "type": "string"
+      },
+      "command": {
+       "type": "string"
+      },
+      "env": {
+       "type": "object"
+      }
+     }
+    },
+    "btc": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "entry",
+      "path",
+      "version",
+      "work_in",
+      "work_out"
+     ],
+     "properties": {
+      "path": {
+       "type": "string"
+      },
+      "entry": {
+       "type": "string"
+      },
+      "work_in": {
+       "type": "string"
+      },
+      "work_out": {
+       "type": "string"
+      },
+      "version": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "prepare": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "audio_file",
+    "channels",
+    "sample_format",
+    "sample_rate",
+    "source_file"
+   ],
+   "properties": {
+    "audio_file": {
+     "type": "string"
+    },
+    "source_file": {
+     "type": "string"
+    },
+    "channels": {
+     "type": "integer"
+    },
+    "sample_rate": {
+     "type": "integer"
+    },
+    "sample_format": {
+     "type": "string"
+    }
+   }
+  },
+  "separate": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "device",
+    "overlap",
+    "shifts",
+    "sources",
+    "split",
+    "stems_dir",
+    "uvr_path",
+    "version",
+    "weights"
+   ],
+   "properties": {
+    "uvr_path": {
+     "type": "string"
+    },
+    "weights": {
+     "type": "string"
+    },
+    "stems_dir": {
+     "type": "string"
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "shifts": {
+     "type": "integer"
+    },
+    "overlap": {
+     "type": "number"
+    },
+    "split": {
+     "type": "boolean"
+    },
+    "device": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    }
+   }
+  },
+  "context": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "analysis",
+    "bars",
+    "beats",
+    "fallback_grid",
+    "first_sound",
+    "key",
+    "meter",
+    "tempo",
+    "tool",
+    "tuning"
+   ],
+   "properties": {
+    "tool": {
+     "type": "string"
+    },
+    "beats": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "checkpoint",
+      "dbn",
+      "device",
+      "min_beats",
+      "raw_file",
+      "regularize"
+     ],
+     "properties": {
+      "checkpoint": {
+       "type": "string"
+      },
+      "dbn": {
+       "type": "boolean"
+      },
+      "device": {
+       "type": "string"
+      },
+      "raw_file": {
+       "type": "string"
+      },
+      "min_beats": {
+       "type": "integer"
+      },
+      "regularize": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "max_interval_ratio",
+        "median_window",
+        "min_interval_ratio"
+       ],
+       "properties": {
+        "median_window": {
+         "type": "integer"
+        },
+        "min_interval_ratio": {
+         "type": "number"
+        },
+        "max_interval_ratio": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    },
+    "fallback_grid": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "beats_per_bar",
+      "bpm_max",
+      "bpm_min",
+      "bpm_step",
+      "enabled",
+      "hop_length",
+      "sample_rate",
+      "search_start_seconds",
+      "stems"
+     ],
+     "properties": {
+      "enabled": {
+       "type": "boolean"
+      },
+      "sample_rate": {
+       "type": "integer"
+      },
+      "hop_length": {
+       "type": "integer"
+      },
+      "stems": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "bpm_min": {
+       "type": "number"
+      },
+      "bpm_max": {
+       "type": "number"
+      },
+      "bpm_step": {
+       "type": "number"
+      },
+      "search_start_seconds": {
+       "type": "number"
+      },
+      "beats_per_bar": {
+       "type": "integer"
+      }
+     }
+    },
+    "analysis": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "hop_length",
+      "sample_rate"
+     ],
+     "properties": {
+      "sample_rate": {
+       "type": "integer"
+      },
+      "hop_length": {
+       "type": "integer"
+      }
+     }
+    },
+    "first_sound": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "frame_length",
+      "hop_length",
+      "threshold_db"
+     ],
+     "properties": {
+      "frame_length": {
+       "type": "integer"
+      },
+      "hop_length": {
+       "type": "integer"
+      },
+      "threshold_db": {
+       "type": "number"
+      }
+     }
+    },
+    "bars": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "extend_period_beats",
+      "first_beat_tolerance",
+      "tail_extra_bars_beats",
+      "tail_onset_percentile",
+      "tail_onset_ratio"
+     ],
+     "properties": {
+      "first_beat_tolerance": {
+       "type": "number"
+      },
+      "tail_onset_ratio": {
+       "type": "number"
+      },
+      "tail_onset_percentile": {
+       "type": "number"
+      },
+      "extend_period_beats": {
+       "type": "integer"
+      },
+      "tail_extra_bars_beats": {
+       "type": "number"
+      }
+     }
+    },
+    "meter": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "bar_prior_cost",
+      "beats_per_bar",
+      "compound",
+      "default_beat_type",
+      "downbeat_tolerance",
+      "duple_warning",
+      "duple_warning_beats",
+      "evidence",
+      "fallback_beats_per_bar",
+      "false_start_cost",
+      "max_evidence_rounds",
+      "missed_downbeat_cost",
+      "no_chord_change_cost",
+      "pickup_cost",
+      "round_digits",
+      "single_bar_max_bars",
+      "subdivision",
+      "switch_cost"
+     ],
+     "properties": {
+      "downbeat_tolerance": {
+       "type": "number"
+      },
+      "beats_per_bar": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "bar_prior_cost": {
+       "type": "object"
+      },
+      "no_chord_change_cost": {
+       "type": "number"
+      },
+      "missed_downbeat_cost": {
+       "type": "number"
+      },
+      "false_start_cost": {
+       "type": "number"
+      },
+      "switch_cost": {
+       "type": "number"
+      },
+      "pickup_cost": {
+       "type": "number"
+      },
+      "single_bar_max_bars": {
+       "type": "integer"
+      },
+      "max_evidence_rounds": {
+       "type": "integer"
+      },
+      "fallback_beats_per_bar": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      },
+      "default_beat_type": {
+       "type": "integer"
+      },
+      "duple_warning": {
+       "type": "boolean"
+      },
+      "duple_warning_beats": {
+       "type": "integer"
+      },
+      "compound": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "beat_type",
+        "eighth_pulse_map",
+        "eighth_pulse_min_bpm",
+        "mid_accent",
+        "mid_accent_map",
+        "triple_map"
+       ],
+       "properties": {
+        "beat_type": {
+         "type": "integer"
+        },
+        "eighth_pulse_min_bpm": {
+         "type": "number"
+        },
+        "triple_map": {
+         "type": "object"
+        },
+        "eighth_pulse_map": {
+         "type": "object"
+        },
+        "mid_accent_map": {
+         "type": "object"
+        },
+        "mid_accent": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "margin",
+          "middle_point",
+          "min_bar_share",
+          "pulse_points"
+         ],
+         "properties": {
+          "middle_point": {
+           "type": "number"
+          },
+          "pulse_points": {
+           "type": "array",
+           "items": {
+            "type": "number"
+           }
+          },
+          "margin": {
+           "type": "number"
+          },
+          "min_bar_share": {
+           "type": "number"
+          }
+         }
+        }
+       }
+      },
+      "subdivision": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "duple_points",
+        "margin",
+        "min_beat_share",
+        "min_beats",
+        "triple_points"
+       ],
+       "properties": {
+        "min_beats": {
+         "type": "integer"
+        },
+        "triple_points": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "duple_points": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         }
+        },
+        "margin": {
+         "type": "number"
+        },
+        "min_beat_share": {
+         "type": "number"
+        }
+       }
+      },
+      "evidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "accent_ratio",
+        "accent_window",
+        "active_ratio",
+        "active_window_seconds",
+        "chord_change_tolerance",
+        "hop_length",
+        "low_band_fmax",
+        "n_mels",
+        "sample_rate",
+        "stems"
+       ],
+       "properties": {
+        "stems": {
+         "type": "object"
+        },
+        "sample_rate": {
+         "type": "integer"
+        },
+        "hop_length": {
+         "type": "integer"
+        },
+        "n_mels": {
+         "type": "integer"
+        },
+        "low_band_fmax": {
+         "type": "number"
+        },
+        "active_window_seconds": {
+         "type": "number"
+        },
+        "active_ratio": {
+         "type": "number"
+        },
+        "accent_window": {
+         "type": "number"
+        },
+        "accent_ratio": {
+         "type": "number"
+        },
+        "chord_change_tolerance": {
+         "type": "number"
+        }
+       }
+      }
+     }
+    },
+    "tempo": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "min_bars",
+      "min_deviation",
+      "round_digits"
+     ],
+     "properties": {
+      "min_deviation": {
+       "type": "number"
+      },
+      "min_bars": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      }
+     }
+    },
+    "key": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ambiguous_mode_confidence_factor",
+      "auto_change_confidence",
+      "chord_weight",
+      "chroma_weight",
+      "dominant_counts_in_key",
+      "fifths_max",
+      "fifths_min",
+      "full_confidence_margin",
+      "initial_reassign_bars",
+      "key_changes",
+      "max_old_key_share",
+      "min_bars",
+      "min_new_key_share",
+      "min_tonic_share",
+      "mode_chord_weight",
+      "mode_min_gap",
+      "round_digits",
+      "tonic_weight"
+     ],
+     "properties": {
+      "key_changes": {
+       "type": "string"
+      },
+      "fifths_min": {
+       "type": "integer"
+      },
+      "fifths_max": {
+       "type": "integer"
+      },
+      "dominant_counts_in_key": {
+       "type": "boolean"
+      },
+      "chord_weight": {
+       "type": "number"
+      },
+      "tonic_weight": {
+       "type": "number"
+      },
+      "chroma_weight": {
+       "type": "number"
+      },
+      "full_confidence_margin": {
+       "type": "number"
+      },
+      "mode_chord_weight": {
+       "type": "number"
+      },
+      "mode_min_gap": {
+       "type": "number"
+      },
+      "ambiguous_mode_confidence_factor": {
+       "type": "number"
+      },
+      "min_bars": {
+       "type": "integer"
+      },
+      "min_new_key_share": {
+       "type": "number"
+      },
+      "max_old_key_share": {
+       "type": "number"
+      },
+      "min_tonic_share": {
+       "type": "number"
+      },
+      "auto_change_confidence": {
+       "type": "number"
+      },
+      "initial_reassign_bars": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      }
+     }
+    },
+    "tuning": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "warn_cents"
+     ],
+     "properties": {
+      "warn_cents": {
+       "type": "number"
+      }
+     }
+    }
+   }
+  },
+  "chords": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "medium_confidence_min_beats",
+    "min_beats",
+    "raw_file",
+    "refine",
+    "snap_half_beat",
+    "tick_grid"
+   ],
+   "properties": {
+    "raw_file": {
+     "type": "string"
+    },
+    "file": {
+     "type": "string"
+    },
+    "min_beats": {
+     "type": "number"
+    },
+    "snap_half_beat": {
+     "type": "boolean"
+    },
+    "tick_grid": {
+     "type": "integer"
+    },
+    "medium_confidence_min_beats": {
+     "type": "number"
+    },
+    "refine": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "boundary_tolerance_beats",
+      "enabled",
+      "tick_grid",
+      "unrefined_file"
+     ],
+     "properties": {
+      "enabled": {
+       "type": "boolean"
+      },
+      "boundary_tolerance_beats": {
+       "type": "number"
+      },
+      "tick_grid": {
+       "type": "integer"
+      },
+      "unrefined_file": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "select": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "min_ratio",
+    "never_auto",
+    "round_digits",
+    "window_seconds"
+   ],
+   "properties": {
+    "window_seconds": {
+     "type": "number"
+    },
+    "min_ratio": {
+     "type": "number"
+    },
+    "never_auto": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "round_digits": {
+     "type": "integer"
+    }
+   }
+  },
+  "parts": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "bass",
+    "drums",
+    "guitar",
+    "piano",
+    "vocals"
+   ],
+   "properties": {
+    "guitar": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "display_instrument",
+      "hands",
+      "kit",
+      "layout",
+      "midi_channel",
+      "octave_below_share",
+      "octave_rule",
+      "octave_shift",
+      "show_chords",
+      "stem",
+      "tool",
+      "tool_params",
+      "tuning",
+      "tunings"
+     ],
+     "properties": {
+      "stem": {
+       "type": "string"
+      },
+      "display_instrument": {
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "tool_params": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "frame_threshold",
+        "maximum_frequency",
+        "minimum_frequency",
+        "minimum_note_length",
+        "onset_threshold",
+        "version"
+       ],
+       "properties": {
+        "version": {
+         "type": "string"
+        },
+        "onset_threshold": {
+         "type": "number"
+        },
+        "frame_threshold": {
+         "type": "number"
+        },
+        "minimum_note_length": {
+         "type": "number"
+        },
+        "minimum_frequency": {
+         "type": "number"
+        },
+        "maximum_frequency": {
+         "type": "number"
+        }
+       }
+      },
+      "layout": {
+       "type": "string"
+      },
+      "show_chords": {
+       "type": "boolean"
+      },
+      "midi_channel": {
+       "type": "integer"
+      },
+      "octave_rule": {
+       "type": "boolean"
+      },
+      "octave_shift": {
+       "type": "integer"
+      },
+      "octave_below_share": {
+       "type": "number"
+      },
+      "tuning": {
+       "type": "string"
+      },
+      "tunings": {
+       "type": "object"
+      },
+      "hands": {},
+      "kit": {}
+     }
+    },
+    "bass": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "display_instrument",
+      "hands",
+      "kit",
+      "layout",
+      "midi_channel",
+      "octave_below_share",
+      "octave_rule",
+      "octave_shift",
+      "show_chords",
+      "stem",
+      "tool",
+      "tool_params",
+      "tuning",
+      "tunings"
+     ],
+     "properties": {
+      "stem": {
+       "type": "string"
+      },
+      "display_instrument": {
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "tool_params": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "fmax",
+        "fmin",
+        "frame_length",
+        "hop_length",
+        "max_gap_seconds",
+        "median_seconds",
+        "min_note_seconds",
+        "round_digits",
+        "sample_rate",
+        "version"
+       ],
+       "properties": {
+        "version": {
+         "type": "string"
+        },
+        "sample_rate": {
+         "type": "integer"
+        },
+        "fmin": {
+         "type": "number"
+        },
+        "fmax": {
+         "type": "number"
+        },
+        "frame_length": {
+         "type": "integer"
+        },
+        "hop_length": {
+         "type": "integer"
+        },
+        "median_seconds": {
+         "type": "number"
+        },
+        "max_gap_seconds": {
+         "type": "number"
+        },
+        "min_note_seconds": {
+         "type": "number"
+        },
+        "round_digits": {
+         "type": "integer"
+        }
+       }
+      },
+      "layout": {
+       "type": "string"
+      },
+      "show_chords": {
+       "type": "boolean"
+      },
+      "midi_channel": {
+       "type": "integer"
+      },
+      "octave_rule": {
+       "type": "boolean"
+      },
+      "octave_shift": {
+       "type": "integer"
+      },
+      "octave_below_share": {
+       "type": "number"
+      },
+      "tuning": {
+       "type": "string"
+      },
+      "tunings": {
+       "type": "object"
+      },
+      "hands": {},
+      "kit": {}
+     }
+    },
+    "piano": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "display_instrument",
+      "hands",
+      "kit",
+      "layout",
+      "midi_channel",
+      "octave_below_share",
+      "octave_rule",
+      "octave_shift",
+      "show_chords",
+      "stem",
+      "tool",
+      "tool_params",
+      "tuning",
+      "tunings"
+     ],
+     "properties": {
+      "stem": {
+       "type": "string"
+      },
+      "display_instrument": {
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "tool_params": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "device",
+        "velocity_max",
+        "version"
+       ],
+       "properties": {
+        "version": {
+         "type": "string"
+        },
+        "device": {
+         "type": "string"
+        },
+        "velocity_max": {
+         "type": "number"
+        }
+       }
+      },
+      "layout": {
+       "type": "string"
+      },
+      "show_chords": {
+       "type": "boolean"
+      },
+      "midi_channel": {
+       "type": "integer"
+      },
+      "octave_rule": {
+       "type": "boolean"
+      },
+      "octave_shift": {
+       "type": "integer"
+      },
+      "octave_below_share": {
+       "type": "number"
+      },
+      "tuning": {
+       "type": "string"
+      },
+      "tunings": {
+       "type": "object"
+      },
+      "hands": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "beam_width",
+        "continuity_cost",
+        "max_span",
+        "span_cost",
+        "split_cost",
+        "split_midi"
+       ],
+       "properties": {
+        "split_midi": {
+         "type": "integer"
+        },
+        "max_span": {
+         "type": "integer"
+        },
+        "split_cost": {
+         "type": "number"
+        },
+        "span_cost": {
+         "type": "number"
+        },
+        "continuity_cost": {
+         "type": "number"
+        },
+        "beam_width": {
+         "type": "integer"
+        }
+       }
+      },
+      "kit": {}
+     }
+    },
+    "vocals": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "display_instrument",
+      "hands",
+      "kit",
+      "layout",
+      "midi_channel",
+      "octave_below_share",
+      "octave_rule",
+      "octave_shift",
+      "show_chords",
+      "stem",
+      "tool",
+      "tool_params",
+      "tuning",
+      "tunings"
+     ],
+     "properties": {
+      "stem": {
+       "type": "string"
+      },
+      "display_instrument": {
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "tool_params": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "fmax",
+        "fmin",
+        "frame_length",
+        "hop_length",
+        "max_gap_seconds",
+        "median_seconds",
+        "min_note_seconds",
+        "round_digits",
+        "sample_rate",
+        "version"
+       ],
+       "properties": {
+        "version": {
+         "type": "string"
+        },
+        "sample_rate": {
+         "type": "integer"
+        },
+        "fmin": {
+         "type": "number"
+        },
+        "fmax": {
+         "type": "number"
+        },
+        "frame_length": {
+         "type": "integer"
+        },
+        "hop_length": {
+         "type": "integer"
+        },
+        "median_seconds": {
+         "type": "number"
+        },
+        "max_gap_seconds": {
+         "type": "number"
+        },
+        "min_note_seconds": {
+         "type": "number"
+        },
+        "round_digits": {
+         "type": "integer"
+        }
+       }
+      },
+      "layout": {
+       "type": "string"
+      },
+      "show_chords": {
+       "type": "boolean"
+      },
+      "midi_channel": {
+       "type": "integer"
+      },
+      "octave_rule": {
+       "type": "boolean"
+      },
+      "octave_shift": {
+       "type": "integer"
+      },
+      "octave_below_share": {
+       "type": "number"
+      },
+      "tuning": {
+       "type": "string"
+      },
+      "tunings": {
+       "type": "object"
+      },
+      "hands": {},
+      "kit": {}
+     }
+    },
+    "drums": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "display_instrument",
+      "hands",
+      "kit",
+      "layout",
+      "midi_channel",
+      "octave_below_share",
+      "octave_rule",
+      "octave_shift",
+      "show_chords",
+      "stem",
+      "tool",
+      "tool_params",
+      "tuning",
+      "tunings"
+     ],
+     "properties": {
+      "stem": {
+       "type": "string"
+      },
+      "display_instrument": {
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "tool_params": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "note_seconds",
+        "velocity_max",
+        "version"
+       ],
+       "properties": {
+        "version": {
+         "type": "string"
+        },
+        "velocity_max": {
+         "type": "number"
+        },
+        "note_seconds": {
+         "type": "number"
+        }
+       }
+      },
+      "layout": {
+       "type": "string"
+      },
+      "show_chords": {
+       "type": "boolean"
+      },
+      "midi_channel": {
+       "type": "integer"
+      },
+      "octave_rule": {
+       "type": "boolean"
+      },
+      "octave_shift": {
+       "type": "integer"
+      },
+      "octave_below_share": {
+       "type": "number"
+      },
+      "tuning": {
+       "type": "string"
+      },
+      "tunings": {
+       "type": "object"
+      },
+      "hands": {},
+      "kit": {
+       "type": "array"
+      }
+     }
+    }
+   }
+  },
+  "clean": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "bass",
+    "drums",
+    "guitar",
+    "piano",
+    "vocals"
+   ],
+   "properties": {
+    "guitar": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "correct_offset",
+      "drop_amp",
+      "evidence",
+      "evidence_threshold",
+      "ghost_intervals",
+      "ghost_lower_min_amp",
+      "ghost_max_amp",
+      "grid_ticks",
+      "harmonic_filter",
+      "high_amp",
+      "inferred_length_ticks",
+      "input_range",
+      "merge_fragments",
+      "min_note_seconds",
+      "new_onset_amp",
+      "redetect_amp_ratio",
+      "redetect_filter",
+      "redetect_max_amp",
+      "redetect_window_ticks",
+      "repeat_detection",
+      "repeat_min_bars",
+      "repeat_similarity",
+      "round_digits",
+      "template_coverage",
+      "template_vote_share"
+     ],
+     "properties": {
+      "input_range": {},
+      "correct_offset": {
+       "type": "boolean"
+      },
+      "grid_ticks": {
+       "type": "integer"
+      },
+      "min_note_seconds": {
+       "type": "number"
+      },
+      "new_onset_amp": {
+       "type": "number"
+      },
+      "merge_fragments": {
+       "type": "boolean"
+      },
+      "harmonic_filter": {
+       "type": "boolean"
+      },
+      "ghost_intervals": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "ghost_max_amp": {
+       "type": "number"
+      },
+      "ghost_lower_min_amp": {
+       "type": "number"
+      },
+      "redetect_filter": {
+       "type": "boolean"
+      },
+      "redetect_window_ticks": {
+       "type": "integer"
+      },
+      "redetect_max_amp": {
+       "type": "number"
+      },
+      "redetect_amp_ratio": {
+       "type": "number"
+      },
+      "repeat_detection": {
+       "type": "boolean"
+      },
+      "repeat_similarity": {
+       "type": "number"
+      },
+      "repeat_min_bars": {
+       "type": "integer"
+      },
+      "template_vote_share": {
+       "type": "number"
+      },
+      "template_coverage": {
+       "type": "number"
+      },
+      "high_amp": {
+       "type": "number"
+      },
+      "drop_amp": {
+       "type": "number"
+      },
+      "evidence_threshold": {
+       "type": "number"
+      },
+      "inferred_length_ticks": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      },
+      "evidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "array",
+        "enabled",
+        "file",
+        "frames_per_second",
+        "lowest_midi"
+       ],
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "file": {
+         "type": "string"
+        },
+        "array": {
+         "type": "string"
+        },
+        "frames_per_second": {
+         "type": "number"
+        },
+        "lowest_midi": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    },
+    "bass": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "correct_offset",
+      "drop_amp",
+      "evidence",
+      "evidence_threshold",
+      "ghost_intervals",
+      "ghost_lower_min_amp",
+      "ghost_max_amp",
+      "grid_ticks",
+      "harmonic_filter",
+      "high_amp",
+      "inferred_length_ticks",
+      "input_range",
+      "merge_fragments",
+      "min_note_seconds",
+      "new_onset_amp",
+      "redetect_amp_ratio",
+      "redetect_filter",
+      "redetect_max_amp",
+      "redetect_window_ticks",
+      "repeat_detection",
+      "repeat_min_bars",
+      "repeat_similarity",
+      "round_digits",
+      "template_coverage",
+      "template_vote_share"
+     ],
+     "properties": {
+      "input_range": {},
+      "correct_offset": {
+       "type": "boolean"
+      },
+      "grid_ticks": {
+       "type": "integer"
+      },
+      "min_note_seconds": {
+       "type": "number"
+      },
+      "new_onset_amp": {
+       "type": "number"
+      },
+      "merge_fragments": {
+       "type": "boolean"
+      },
+      "harmonic_filter": {
+       "type": "boolean"
+      },
+      "ghost_intervals": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "ghost_max_amp": {
+       "type": "number"
+      },
+      "ghost_lower_min_amp": {
+       "type": "number"
+      },
+      "redetect_filter": {
+       "type": "boolean"
+      },
+      "redetect_window_ticks": {
+       "type": "integer"
+      },
+      "redetect_max_amp": {
+       "type": "number"
+      },
+      "redetect_amp_ratio": {
+       "type": "number"
+      },
+      "repeat_detection": {
+       "type": "boolean"
+      },
+      "repeat_similarity": {
+       "type": "number"
+      },
+      "repeat_min_bars": {
+       "type": "integer"
+      },
+      "template_vote_share": {
+       "type": "number"
+      },
+      "template_coverage": {
+       "type": "number"
+      },
+      "high_amp": {
+       "type": "number"
+      },
+      "drop_amp": {
+       "type": "number"
+      },
+      "evidence_threshold": {
+       "type": "number"
+      },
+      "inferred_length_ticks": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      },
+      "evidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "array",
+        "enabled",
+        "file",
+        "frames_per_second",
+        "lowest_midi"
+       ],
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "file": {
+         "type": "string"
+        },
+        "array": {
+         "type": "string"
+        },
+        "frames_per_second": {
+         "type": "number"
+        },
+        "lowest_midi": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    },
+    "piano": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "correct_offset",
+      "drop_amp",
+      "evidence",
+      "evidence_threshold",
+      "ghost_intervals",
+      "ghost_lower_min_amp",
+      "ghost_max_amp",
+      "grid_ticks",
+      "harmonic_filter",
+      "high_amp",
+      "inferred_length_ticks",
+      "input_range",
+      "merge_fragments",
+      "min_note_seconds",
+      "new_onset_amp",
+      "redetect_amp_ratio",
+      "redetect_filter",
+      "redetect_max_amp",
+      "redetect_window_ticks",
+      "repeat_detection",
+      "repeat_min_bars",
+      "repeat_similarity",
+      "round_digits",
+      "template_coverage",
+      "template_vote_share"
+     ],
+     "properties": {
+      "input_range": {},
+      "correct_offset": {
+       "type": "boolean"
+      },
+      "grid_ticks": {
+       "type": "integer"
+      },
+      "min_note_seconds": {
+       "type": "number"
+      },
+      "new_onset_amp": {
+       "type": "number"
+      },
+      "merge_fragments": {
+       "type": "boolean"
+      },
+      "harmonic_filter": {
+       "type": "boolean"
+      },
+      "ghost_intervals": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "ghost_max_amp": {
+       "type": "number"
+      },
+      "ghost_lower_min_amp": {
+       "type": "number"
+      },
+      "redetect_filter": {
+       "type": "boolean"
+      },
+      "redetect_window_ticks": {
+       "type": "integer"
+      },
+      "redetect_max_amp": {
+       "type": "number"
+      },
+      "redetect_amp_ratio": {
+       "type": "number"
+      },
+      "repeat_detection": {
+       "type": "boolean"
+      },
+      "repeat_similarity": {
+       "type": "number"
+      },
+      "repeat_min_bars": {
+       "type": "integer"
+      },
+      "template_vote_share": {
+       "type": "number"
+      },
+      "template_coverage": {
+       "type": "number"
+      },
+      "high_amp": {
+       "type": "number"
+      },
+      "drop_amp": {
+       "type": "number"
+      },
+      "evidence_threshold": {
+       "type": "number"
+      },
+      "inferred_length_ticks": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      },
+      "evidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "array",
+        "enabled",
+        "file",
+        "frames_per_second",
+        "lowest_midi"
+       ],
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "file": {
+         "type": "string"
+        },
+        "array": {
+         "type": "string"
+        },
+        "frames_per_second": {
+         "type": "number"
+        },
+        "lowest_midi": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    },
+    "vocals": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "correct_offset",
+      "drop_amp",
+      "evidence",
+      "evidence_threshold",
+      "ghost_intervals",
+      "ghost_lower_min_amp",
+      "ghost_max_amp",
+      "grid_ticks",
+      "harmonic_filter",
+      "high_amp",
+      "inferred_length_ticks",
+      "input_range",
+      "merge_fragments",
+      "min_note_seconds",
+      "new_onset_amp",
+      "redetect_amp_ratio",
+      "redetect_filter",
+      "redetect_max_amp",
+      "redetect_window_ticks",
+      "repeat_detection",
+      "repeat_min_bars",
+      "repeat_similarity",
+      "round_digits",
+      "template_coverage",
+      "template_vote_share"
+     ],
+     "properties": {
+      "input_range": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "correct_offset": {
+       "type": "boolean"
+      },
+      "grid_ticks": {
+       "type": "integer"
+      },
+      "min_note_seconds": {
+       "type": "number"
+      },
+      "new_onset_amp": {
+       "type": "number"
+      },
+      "merge_fragments": {
+       "type": "boolean"
+      },
+      "harmonic_filter": {
+       "type": "boolean"
+      },
+      "ghost_intervals": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "ghost_max_amp": {
+       "type": "number"
+      },
+      "ghost_lower_min_amp": {
+       "type": "number"
+      },
+      "redetect_filter": {
+       "type": "boolean"
+      },
+      "redetect_window_ticks": {
+       "type": "integer"
+      },
+      "redetect_max_amp": {
+       "type": "number"
+      },
+      "redetect_amp_ratio": {
+       "type": "number"
+      },
+      "repeat_detection": {
+       "type": "boolean"
+      },
+      "repeat_similarity": {
+       "type": "number"
+      },
+      "repeat_min_bars": {
+       "type": "integer"
+      },
+      "template_vote_share": {
+       "type": "number"
+      },
+      "template_coverage": {
+       "type": "number"
+      },
+      "high_amp": {
+       "type": "number"
+      },
+      "drop_amp": {
+       "type": "number"
+      },
+      "evidence_threshold": {
+       "type": "number"
+      },
+      "inferred_length_ticks": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      },
+      "evidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "array",
+        "enabled",
+        "file",
+        "frames_per_second",
+        "lowest_midi"
+       ],
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "file": {
+         "type": "string"
+        },
+        "array": {
+         "type": "string"
+        },
+        "frames_per_second": {
+         "type": "number"
+        },
+        "lowest_midi": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    },
+    "drums": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "correct_offset",
+      "drop_amp",
+      "evidence",
+      "evidence_threshold",
+      "ghost_intervals",
+      "ghost_lower_min_amp",
+      "ghost_max_amp",
+      "grid_ticks",
+      "harmonic_filter",
+      "high_amp",
+      "inferred_length_ticks",
+      "input_range",
+      "merge_fragments",
+      "min_note_seconds",
+      "new_onset_amp",
+      "redetect_amp_ratio",
+      "redetect_filter",
+      "redetect_max_amp",
+      "redetect_window_ticks",
+      "repeat_detection",
+      "repeat_min_bars",
+      "repeat_similarity",
+      "round_digits",
+      "template_coverage",
+      "template_vote_share"
+     ],
+     "properties": {
+      "input_range": {},
+      "correct_offset": {
+       "type": "boolean"
+      },
+      "grid_ticks": {
+       "type": "integer"
+      },
+      "min_note_seconds": {
+       "type": "number"
+      },
+      "new_onset_amp": {
+       "type": "number"
+      },
+      "merge_fragments": {
+       "type": "boolean"
+      },
+      "harmonic_filter": {
+       "type": "boolean"
+      },
+      "ghost_intervals": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "ghost_max_amp": {
+       "type": "number"
+      },
+      "ghost_lower_min_amp": {
+       "type": "number"
+      },
+      "redetect_filter": {
+       "type": "boolean"
+      },
+      "redetect_window_ticks": {
+       "type": "integer"
+      },
+      "redetect_max_amp": {
+       "type": "number"
+      },
+      "redetect_amp_ratio": {
+       "type": "number"
+      },
+      "repeat_detection": {
+       "type": "boolean"
+      },
+      "repeat_similarity": {
+       "type": "number"
+      },
+      "repeat_min_bars": {
+       "type": "integer"
+      },
+      "template_vote_share": {
+       "type": "number"
+      },
+      "template_coverage": {
+       "type": "number"
+      },
+      "high_amp": {
+       "type": "number"
+      },
+      "drop_amp": {
+       "type": "number"
+      },
+      "evidence_threshold": {
+       "type": "number"
+      },
+      "inferred_length_ticks": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      },
+      "evidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "array",
+        "enabled",
+        "file",
+        "frames_per_second",
+        "lowest_midi"
+       ],
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "file": {
+         "type": "string"
+        },
+        "array": {
+         "type": "string"
+        },
+        "frames_per_second": {
+         "type": "number"
+        },
+        "lowest_midi": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "quantize": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "bass",
+    "drums",
+    "guitar",
+    "piano",
+    "vocals"
+   ],
+   "properties": {
+    "guitar": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "monophonic",
+      "straight_grid_ticks",
+      "triplet_beat_type",
+      "triplet_grid_ticks",
+      "triplet_min_improvement",
+      "triplet_min_notes",
+      "triplets"
+     ],
+     "properties": {
+      "straight_grid_ticks": {
+       "type": "integer"
+      },
+      "triplet_grid_ticks": {
+       "type": "integer"
+      },
+      "triplets": {
+       "type": "boolean"
+      },
+      "triplet_beat_type": {
+       "type": "integer"
+      },
+      "triplet_min_notes": {
+       "type": "integer"
+      },
+      "triplet_min_improvement": {
+       "type": "number"
+      },
+      "monophonic": {
+       "type": "boolean"
+      }
+     }
+    },
+    "bass": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "monophonic",
+      "straight_grid_ticks",
+      "triplet_beat_type",
+      "triplet_grid_ticks",
+      "triplet_min_improvement",
+      "triplet_min_notes",
+      "triplets"
+     ],
+     "properties": {
+      "straight_grid_ticks": {
+       "type": "integer"
+      },
+      "triplet_grid_ticks": {
+       "type": "integer"
+      },
+      "triplets": {
+       "type": "boolean"
+      },
+      "triplet_beat_type": {
+       "type": "integer"
+      },
+      "triplet_min_notes": {
+       "type": "integer"
+      },
+      "triplet_min_improvement": {
+       "type": "number"
+      },
+      "monophonic": {
+       "type": "boolean"
+      }
+     }
+    },
+    "piano": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "monophonic",
+      "straight_grid_ticks",
+      "triplet_beat_type",
+      "triplet_grid_ticks",
+      "triplet_min_improvement",
+      "triplet_min_notes",
+      "triplets"
+     ],
+     "properties": {
+      "straight_grid_ticks": {
+       "type": "integer"
+      },
+      "triplet_grid_ticks": {
+       "type": "integer"
+      },
+      "triplets": {
+       "type": "boolean"
+      },
+      "triplet_beat_type": {
+       "type": "integer"
+      },
+      "triplet_min_notes": {
+       "type": "integer"
+      },
+      "triplet_min_improvement": {
+       "type": "number"
+      },
+      "monophonic": {
+       "type": "boolean"
+      }
+     }
+    },
+    "vocals": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "monophonic",
+      "straight_grid_ticks",
+      "triplet_beat_type",
+      "triplet_grid_ticks",
+      "triplet_min_improvement",
+      "triplet_min_notes",
+      "triplets"
+     ],
+     "properties": {
+      "straight_grid_ticks": {
+       "type": "integer"
+      },
+      "triplet_grid_ticks": {
+       "type": "integer"
+      },
+      "triplets": {
+       "type": "boolean"
+      },
+      "triplet_beat_type": {
+       "type": "integer"
+      },
+      "triplet_min_notes": {
+       "type": "integer"
+      },
+      "triplet_min_improvement": {
+       "type": "number"
+      },
+      "monophonic": {
+       "type": "boolean"
+      }
+     }
+    },
+    "drums": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "monophonic",
+      "straight_grid_ticks",
+      "triplet_beat_type",
+      "triplet_grid_ticks",
+      "triplet_min_improvement",
+      "triplet_min_notes",
+      "triplets"
+     ],
+     "properties": {
+      "straight_grid_ticks": {
+       "type": "integer"
+      },
+      "triplet_grid_ticks": {
+       "type": "integer"
+      },
+      "triplets": {
+       "type": "boolean"
+      },
+      "triplet_beat_type": {
+       "type": "integer"
+      },
+      "triplet_min_notes": {
+       "type": "integer"
+      },
+      "triplet_min_improvement": {
+       "type": "number"
+      },
+      "monophonic": {
+       "type": "boolean"
+      }
+     }
+    }
+   }
+  },
+  "notation": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "clefs",
+    "colors",
+    "compound_tempo",
+    "confidence_colors",
+    "fingering",
+    "rhythm",
+    "voices"
+   ],
+   "properties": {
+    "confidence_colors": {
+     "type": "boolean"
+    },
+    "colors": {
+     "type": "object"
+    },
+    "compound_tempo": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "beat_type",
+      "round_digits"
+     ],
+     "properties": {
+      "beat_type": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      }
+     }
+    },
+    "clefs": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "bass",
+      "bass_8vb",
+      "percussion",
+      "tab",
+      "treble",
+      "treble_8vb"
+     ],
+     "properties": {
+      "treble": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "line",
+        "octave_change",
+        "sign"
+       ],
+       "properties": {
+        "sign": {
+         "type": "string"
+        },
+        "line": {
+         "type": "integer"
+        },
+        "octave_change": {
+         "type": "integer"
+        }
+       }
+      },
+      "treble_8vb": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "line",
+        "octave_change",
+        "sign"
+       ],
+       "properties": {
+        "sign": {
+         "type": "string"
+        },
+        "line": {
+         "type": "integer"
+        },
+        "octave_change": {
+         "type": "integer"
+        }
+       }
+      },
+      "bass": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "line",
+        "octave_change",
+        "sign"
+       ],
+       "properties": {
+        "sign": {
+         "type": "string"
+        },
+        "line": {
+         "type": "integer"
+        },
+        "octave_change": {
+         "type": "integer"
+        }
+       }
+      },
+      "bass_8vb": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "line",
+        "octave_change",
+        "sign"
+       ],
+       "properties": {
+        "sign": {
+         "type": "string"
+        },
+        "line": {
+         "type": "integer"
+        },
+        "octave_change": {
+         "type": "integer"
+        }
+       }
+      },
+      "percussion": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "line",
+        "octave_change",
+        "sign"
+       ],
+       "properties": {
+        "sign": {
+         "type": "string"
+        },
+        "line": {
+         "type": "integer"
+        },
+        "octave_change": {
+         "type": "integer"
+        }
+       }
+      },
+      "tab": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "line",
+        "octave_change",
+        "sign"
+       ],
+       "properties": {
+        "sign": {
+         "type": "string"
+        },
+        "line": {
+         "type": "integer"
+        },
+        "octave_change": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    },
+    "rhythm": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "compound_beat_type",
+      "meter_groups"
+     ],
+     "properties": {
+      "compound_beat_type": {
+       "type": "integer"
+      },
+      "meter_groups": {
+       "type": "object"
+      }
+     }
+    },
+    "fingering": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "hand_reach",
+      "high_position_cost",
+      "max_candidates",
+      "max_fret",
+      "max_span",
+      "shift_cost",
+      "span_cost"
+     ],
+     "properties": {
+      "max_fret": {
+       "type": "integer"
+      },
+      "max_span": {
+       "type": "integer"
+      },
+      "span_cost": {
+       "type": "number"
+      },
+      "shift_cost": {
+       "type": "number"
+      },
+      "hand_reach": {
+       "type": "number"
+      },
+      "high_position_cost": {
+       "type": "number"
+      },
+      "max_candidates": {
+       "type": "integer"
+      }
+     }
+    },
+    "voices": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "grand_lower_staff",
+      "grand_lower_voice",
+      "never_ticks",
+      "second_voice",
+      "sustain_voice_min_ticks",
+      "tab_staff",
+      "tab_voice"
+     ],
+     "properties": {
+      "sustain_voice_min_ticks": {
+       "type": "integer"
+      },
+      "never_ticks": {
+       "type": "integer"
+      },
+      "second_voice": {
+       "type": "integer"
+      },
+      "tab_staff": {
+       "type": "integer"
+      },
+      "tab_voice": {
+       "type": "integer"
+      },
+      "grand_lower_staff": {
+       "type": "integer"
+      },
+      "grand_lower_voice": {
+       "type": "integer"
+      }
+     }
+    }
+   }
+  },
+  "merge": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "keep_tab",
+    "score_dir"
+   ],
+   "properties": {
+    "keep_tab": {
+     "type": "boolean"
+    },
+    "score_dir": {
+     "type": "string"
+    }
+   }
+  },
+  "report": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "drop_reasons",
+    "file",
+    "melody_part",
+    "milliseconds_per_second",
+    "min_notes_in_bar",
+    "top_bars",
+    "top_list"
+   ],
+   "properties": {
+    "file": {
+     "type": "string"
+    },
+    "min_notes_in_bar": {
+     "type": "integer"
+    },
+    "top_bars": {
+     "type": "integer"
+    },
+    "top_list": {
+     "type": "integer"
+    },
+    "milliseconds_per_second": {
+     "type": "number"
+    },
+    "melody_part": {
+     "type": "string"
+    },
+    "drop_reasons": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "evaluate": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "onset_tolerance"
+   ],
+   "properties": {
+    "onset_tolerance": {
+     "type": "number"
+    }
+   }
+  },
+  "instruments": {
+   "type": "object"
+  }
+ }
+}

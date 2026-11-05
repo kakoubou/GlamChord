@@ -1,0 +1,58 @@
+import json
+
+import pytest
+import yaml
+
+from glamchord.config import ConfigError, deep_merge, load_config, validate
+
+
+def _schema(root):
+    return json.loads((root / "config/schema.json").read_text())
+
+
+def test_defaults_are_valid(cfg, root):
+    validate(cfg, _schema(root))
+
+
+def test_missing_key_rejected(cfg, root):
+    del cfg["context"]["meter"]["switch_cost"]
+    with pytest.raises(ConfigError, match="switch_cost"):
+        validate(cfg, _schema(root))
+
+
+def test_extra_key_rejected(cfg, root):
+    cfg["context"]["meter"]["bogus"] = 1
+    with pytest.raises(ConfigError, match="bogus"):
+        validate(cfg, _schema(root))
+
+
+def test_wrong_type_rejected(cfg, root):
+    cfg["context"]["meter"]["switch_cost"] = "high"
+    with pytest.raises(ConfigError, match="switch_cost"):
+        validate(cfg, _schema(root))
+
+
+def test_override_unknown_key_rejected():
+    with pytest.raises(ConfigError, match="a.c"):
+        deep_merge({"a": {"b": 1}}, {"a": {"c": 2}})
+
+
+def test_priority_default_song_cli(root, tmp_path):
+    song = tmp_path / "config.yaml"
+    song.write_text(yaml.safe_dump({"context": {"meter": {"switch_cost": 9.0, "pickup_cost": 7.0}}}))
+    cfg = load_config(root, song, {"context": {"meter": {"switch_cost": 11.0}}})
+    assert cfg["context"]["meter"]["switch_cost"] == 11.0
+    assert cfg["context"]["meter"]["pickup_cost"] == 7.0
+    assert cfg["separate"]["shifts"] == 2
+
+
+def test_schema_is_in_sync(root):
+    from importlib.util import module_from_spec, spec_from_file_location
+    spec = spec_from_file_location("gen_schema", root / "scripts/gen_schema.py")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    data = yaml.safe_load((root / "config/default.yaml").read_text())
+    data["instruments"] = yaml.safe_load((root / "config/instruments.yaml").read_text())
+    current = _schema(root)
+    current.pop("$schema")
+    assert module.infer(data) == current

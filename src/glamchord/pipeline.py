@@ -1,0 +1,190 @@
+"""Whole-song steps S1-S4, wired through the manifest cache."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from glamchord import chords as chordmod
+from glamchord import media
+from glamchord.constants import SCHEMA_VERSION
+from glamchord.jsonio import read_json, write_json
+from glamchord.select import decide, max_window_rms
+from glamchord.song import Song
+from glamchord.tools import run_adapter
+
+
+def _stems(song: Song) -> list[str]:
+    params = song.cfg["separate"]
+    return [f"{params['stems_dir']}/{name}.wav" for name in params["sources"]]
+
+
+def step_prepare(song: Song, source: Path) -> None:
+    params = song.cfg["prepare"]
+    audio = params["audio_file"]
+    if not source.exists():
+        raise FileNotFoundError(f"input file not found: {source}")
+    # The input's content, not its path, decides reruns: a light fingerprint is the path, size, and mtime.
+    fingerprint = song.dir / "logs/source_fingerprint.txt"
+    fingerprint.parent.mkdir(parents=True, exist_ok=True)
+    stat = source.stat()
+    text = f"{source.resolve()}|{stat.st_size}|{stat.st_mtime_ns}\n"
+    if not fingerprint.exists() or fingerprint.read_text() != text:
+        fingerprint.write_text(text)
+    song.manifest.run("prepare", inputs=["logs/source_fingerprint.txt"], outputs=[audio, params["source_file"]],
+                      cfg=song.cfg, sections=["prepare"], force=song.force,
+                      action=lambda: media.prepare(source, song.dir, song.root, params))
+
+
+def step_separate(song: Song) -> None:
+    params = song.cfg["separate"]
+    audio = song.cfg["prepare"]["audio_file"]
+
+    def action() -> str:
+        run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step="separate", env_name="uvr",
+                    adapter="demucs_separate.py", params={
+                        "uvr_path": str(song.root / params["uvr_path"]), "weights": str(song.root / params["weights"]),
+                        "input": str(song.dir / audio), "out_dir": str(song.dir / params["stems_dir"]),
+                        "shifts": params["shifts"], "overlap": params["overlap"], "split": params["split"],
+                        "device": params["device"]})
+        return params["version"]
+
+    song.manifest.run("separate", inputs=[audio], outputs=_stems(song), cfg=song.cfg, sections=["separate"],
+                      force=song.force, action=action)
+
+
+def step_chords_raw(song: Song) -> None:
+    audio = song.cfg["prepare"]["audio_file"]
+    output = song.cfg["chords"]["raw_file"]
+    song.manifest.run("chords-raw", inputs=[audio], outputs=[output], cfg=song.cfg, sections=["tools.btc"],
+                      force=song.force, action=lambda: chordmod.run_btc(
+                          root=song.root, cfg=song.cfg, song_dir=song.dir, audio=song.dir / audio, output=song.dir / output))
+
+
+def step_beats(song: Song) -> None:
+    """Beat tracking is cached by itself so that meter or key tuning does not rerun the model."""
+    from glamchord.context.beats import track_beats
+    params = song.cfg["context"]
+    audio = song.cfg["prepare"]["audio_file"]
+    raw = params["beats"]["raw_file"]
+    song.manifest.run("context.beats", inputs=[audio], outputs=[raw], cfg=song.cfg,
+                      sections=["context.beats.checkpoint", "context.beats.dbn", "context.beats.device", "context.beats.min_beats", "context.fallback_grid"], force=song.force,
+                      action=lambda: track_beats(song))
+
+
+def step_context(song: Song) -> None:
+    from glamchord.context.build import build_context, load_overrides
+    step_beats(song)
+    params = song.cfg["context"]
+    audio = song.cfg["prepare"]["audio_file"]
+    raw = params["beats"]["raw_file"]
+    lab = song.cfg["chords"]["raw_file"]
+    overrides_name = song.cfg["paths"]["overrides"]
+
+    def action() -> str:
+        data = build_context(mix_path=song.dir / audio, stems_dir=song.dir / song.cfg["separate"]["stems_dir"],
+                             lab_path=song.dir / lab, beats_raw=read_json(song.dir / raw),
+                             overrides=load_overrides(song.dir / overrides_name), cfg=song.cfg)
+        write_json(song.dir / "context.json", data)
+        return params["tool"]
+
+    song.manifest.run("context", inputs=[audio, raw, lab, *_stems(song)], optional_inputs=[overrides_name],
+                      outputs=["context.json"], cfg=song.cfg,
+                      sections=["context.analysis", "context.first_sound", "context.bars", "context.meter",
+                                "context.tempo", "context.key", "context.tuning", "context.beats.regularize", "score"],
+                      force=song.force, action=action)
+
+
+def step_chords(song: Song) -> None:
+    params = song.cfg["chords"]
+
+    def action() -> str:
+        context = read_json(song.dir / "context.json")
+        rows = chordmod.parse_lab(song.dir / params["raw_file"])
+        chords = chordmod.clean_chords(rows, context, params, song.cfg["score"]["divisions"])
+        doc = {"source": "btc", "refined": False, "chords": chords}
+        write_json(song.dir / params["refine"]["unrefined_file"], doc)
+        write_json(song.dir / params["file"], doc)
+        return f"schema {SCHEMA_VERSION}"
+
+    song.manifest.run("chords", inputs=[params["raw_file"], "context.json"],
+                      outputs=[params["file"], params["refine"]["unrefined_file"]], cfg=song.cfg,
+                      sections=["chords.raw_file", "chords.file", "chords.min_beats", "chords.snap_half_beat", "chords.tick_grid",
+                                "chords.medium_confidence_min_beats", "chords.refine.unrefined_file", "score"],
+                      force=song.force, action=action)
+
+
+def step_select(song: Song, forced: list[str] | None) -> None:
+    params = song.cfg["select"]
+    stems = song.cfg["separate"]
+
+    def action() -> str:
+        levels = {name: max_window_rms(song.dir / stems["stems_dir"] / f"{name}.wav", params["window_seconds"])
+                  for name in stems["sources"]}
+        write_json(song.dir / "selection.json", decide(levels, params, forced))
+        return "select"
+
+    marker = song.dir / "logs" / "instruments_request.txt"
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(",".join(forced) if forced else "auto")
+    song.manifest.run("select", inputs=[*_stems(song), "logs/instruments_request.txt"], outputs=["selection.json"], cfg=song.cfg,
+                      sections=["select"], force=song.force, action=action)
+
+
+def step_chord_refine(song: Song) -> None:
+    """S10 reads the bass notes, and only rewrites the chord layer."""
+    params = song.cfg["chords"]
+    refine = params["refine"]
+    base = refine["unrefined_file"]
+    bass_clean = "parts/bass/clean_notes.json"
+    if not refine["enabled"] or not (song.dir / bass_clean).exists():
+        return
+
+    def action() -> str:
+        doc = read_json(song.dir / base)
+        clean = read_json(song.dir / bass_clean)
+        chords, notes = chordmod.refine_with_bass(doc["chords"], clean["kept"], read_json(song.dir / "context.json"), refine)
+        write_json(song.dir / params["file"], {"source": doc["source"], "refined": True, "chords": chords, "notes": notes})
+        return "refine"
+
+    song.manifest.run("chord-refine", inputs=[base, bass_clean, "context.json"], outputs=[params["file"]], cfg=song.cfg,
+                      sections=["chords.refine"], force=song.force, action=action)
+
+
+def step_merge(song: Song, instruments: list[str]) -> None:
+    """S11: from score_part.json only, so this takes seconds."""
+    from glamchord.jsonio import atomic_write_text
+    from glamchord.merge import full_score
+    from glamchord.parts.runner import part_options, render_outputs
+    params = song.cfg["merge"]
+    score_dir = params["score_dir"]
+    inputs = [f"parts/{inst}/score_part.json" for inst in instruments]
+    xml = f"{score_dir}/full.musicxml"
+
+    def build() -> str:
+        cfg = song.cfg
+        parts = [read_json(song.dir / rel) for rel in inputs]
+        for part in parts:
+            if part["instrument"] == "drums" and "drum_kit" not in part:
+                part["drum_kit"] = cfg["parts"]["drums"]["kit"]
+        orders = {inst: cfg["instruments"][cfg["parts"][inst]["display_instrument"]]["score_order"] for inst in instruments}
+        percussion = {inst for inst in instruments if cfg["parts"][inst]["layout"] == "percussion"}
+        atomic_write_text(song.dir / xml, full_score(parts, title=song.name, orders=orders, keep_tab=params["keep_tab"],
+                                                     options=part_options(cfg), percussion=percussion))
+        return "merge"
+
+    song.manifest.run("merge", inputs=inputs, outputs=[xml], cfg=song.cfg, sections=["merge", "notation"],
+                      force=song.force, action=build)
+    outputs = [f"{score_dir}/full.mscz", f"{score_dir}/full.pdf", f"{score_dir}/full.wav"]
+
+    def render() -> str:
+        render_outputs(song, song.dir / xml, [song.dir / rel for rel in outputs], "merge.render")
+        return song.cfg["tools"]["musescore"]["app_id"]
+
+    song.manifest.run("merge.render", inputs=[xml], outputs=outputs, cfg=song.cfg, sections=["tools.musescore"],
+                      force=song.force, action=render)
+
+
+def step_report(song: Song, instruments: list[str], failed: dict[str, str]) -> None:
+    from glamchord.jsonio import atomic_write_text
+    from glamchord.report import write_report
+    text = write_report(song.dir, song_name=song.name, instruments=instruments, failed=failed, cfg=song.cfg)
+    atomic_write_text(song.dir / song.cfg["report"]["file"], text)

@@ -1,0 +1,5 @@
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.11.0+cu130
+torchaudio==2.11.0+cu130
+transkun==2.0.1
+setuptools==80.10.2

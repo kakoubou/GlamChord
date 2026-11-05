@@ -1,0 +1,467 @@
+# All tunable parameters. Project paths are relative to the project root. See docs/spec.md 5.3.
+env_paths:
+  UV_CACHE_DIR: .cache/uv
+  UV_PYTHON_INSTALL_DIR: .cache/uv-python
+  TORCH_HOME: .cache/torch
+  HF_HOME: .cache/huggingface
+  XDG_CACHE_HOME: .cache/xdg
+env_values:
+  UV_LINK_MODE: copy
+  UV_PYTHON_PREFERENCE: only-managed
+
+paths:
+  outputs_root: outputs
+  song_config: config.yaml
+  overrides: overrides.yaml
+
+score:
+  divisions: 12     # ticks per quarter: 16ths are 3, eighth triplets are 4
+
+tools:
+  env_python:
+    btc: envs/btc/bin/python
+    uvr: envs/uvr/bin/python
+    basic-pitch: envs/basic-pitch/bin/python
+    beat-this: envs/beat-this/bin/python
+    transkun: envs/transkun/bin/python
+    adtof: envs/adtof/bin/python
+  musescore:
+    app_id: org.musescore.MuseScore
+    command: mscore
+    env:
+      QT_QPA_PLATFORM: offscreen
+  btc:
+    path: vendor/btc
+    entry: test.py
+    work_in: .btc_in
+    work_out: .btc_out
+    version: BTC-ISMIR19 2682317 large-voca
+
+prepare:
+  audio_file: audio.wav
+  source_file: source.json
+  channels: 2
+  sample_rate: 44100
+  sample_format: s16
+
+separate:
+  uvr_path: vendor/uvr
+  weights: vendor/uvr/models/Demucs_Models/v3_v4_repo/5c90dfd2-34c22ccb.th
+  stems_dir: stems
+  sources: [drums, bass, other, vocals, guitar, piano]
+  shifts: 2
+  overlap: 0.5
+  split: true
+  device: cuda
+  version: htdemucs_6s 5c90dfd2
+
+context:
+  tool: beat-this
+  beats:
+    checkpoint: final0
+    dbn: false
+    device: cuda
+    raw_file: beats_raw.json
+    min_beats: 8           # fewer tracked beats than this triggers the grid fallback
+    regularize:
+      median_window: 9
+      min_interval_ratio: 0.6
+      max_interval_ratio: 1.6
+  fallback_grid:
+    enabled: false
+    sample_rate: 22050
+    hop_length: 256
+    stems: [drums, bass, guitar]
+    bpm_min: 60.0
+    bpm_max: 200.0
+    bpm_step: 0.1
+    search_start_seconds: 8.0
+    beats_per_bar: 4
+  analysis:
+    sample_rate: 22050
+    hop_length: 512
+  first_sound:
+    frame_length: 2048
+    hop_length: 512
+    threshold_db: -40.0
+  bars:
+    first_beat_tolerance: 0.05
+    tail_onset_ratio: 0.5
+    tail_onset_percentile: 95.0
+    extend_period_beats: 8
+    tail_extra_bars_beats: 8.0
+  meter:
+    downbeat_tolerance: 0.07
+    beats_per_bar: [2, 3, 4, 5, 6]
+    bar_prior_cost: {"2": 0.5, "3": 0.05, "4": 0.0, "5": 0.3, "6": 0.2}
+    no_chord_change_cost: 0.2
+    missed_downbeat_cost: 1.0
+    false_start_cost: 1.0
+    switch_cost: 1.5
+    pickup_cost: 0.1
+    single_bar_max_bars: 1
+    max_evidence_rounds: 6
+    fallback_beats_per_bar: 4
+    round_digits: 2
+    default_beat_type: 4
+    duple_warning: true
+    duple_warning_beats: 2
+    compound:
+      beat_type: 8
+      eighth_pulse_min_bpm: 170.0
+      triple_map: {"2": [6, 8], "4": [12, 8]}
+      eighth_pulse_map: {"6": [6, 8], "12": [12, 8]}
+      mid_accent_map: {"3": [6, 8]}
+      mid_accent:
+        middle_point: 0.5
+        pulse_points: [0.3333, 0.6667]
+        margin: 1.2
+        min_bar_share: 0.6
+    subdivision:
+      min_beats: 8
+      triple_points: [0.3333, 0.6667]
+      duple_points: [0.25, 0.5, 0.75]
+      margin: 1.3
+      min_beat_share: 0.6
+    evidence:
+      stems: {drums: kick, bass: bass}
+      sample_rate: 22050
+      hop_length: 512
+      n_mels: 32
+      low_band_fmax: 180.0
+      active_window_seconds: 8.0
+      active_ratio: 0.1
+      accent_window: 0.07
+      accent_ratio: 1.3
+      chord_change_tolerance: 0.25
+  tempo:
+    min_deviation: 0.03
+    min_bars: 2
+    round_digits: 1
+  key:
+    key_changes: "on"
+    fifths_min: -6
+    fifths_max: 5
+    dominant_counts_in_key: true
+    chord_weight: 1.0
+    tonic_weight: 0.5
+    chroma_weight: 0.5
+    full_confidence_margin: 0.2
+    mode_chord_weight: 2.0
+    mode_min_gap: 0.05
+    ambiguous_mode_confidence_factor: 0.7
+    min_bars: 8
+    min_new_key_share: 0.85
+    max_old_key_share: 0.6
+    min_tonic_share: 0.15
+    auto_change_confidence: 0.8
+    initial_reassign_bars: 4
+    round_digits: 2
+  tuning:
+    warn_cents: 30.0
+
+chords:
+  raw_file: chords_raw.lab
+  file: chords.json
+  min_beats: 0.4          # same-root flicker is unified first, so a real short chord survives
+  snap_half_beat: false
+  tick_grid: 3
+  medium_confidence_min_beats: 1.0
+  refine:
+    enabled: true
+    boundary_tolerance_beats: 1.0
+    tick_grid: 3
+    unrefined_file: chords_unrefined.json
+
+select:
+  window_seconds: 8.0
+  min_ratio: 0.25
+  never_auto: [other]
+  round_digits: 4
+
+parts:
+  guitar:
+    stem: guitar
+    display_instrument: guitar
+    tool: basic-pitch
+    tool_params:
+      version: basic-pitch 0.4.0
+      onset_threshold: 0.5
+      frame_threshold: 0.3
+      minimum_note_length: 60.0
+      minimum_frequency: 60.0
+      maximum_frequency: 1500.0
+    layout: tab
+    show_chords: true
+    midi_channel: 1
+    octave_rule: false
+    octave_shift: 0
+    octave_below_share: 1.0
+    tuning: standard
+    tunings: {standard: [40, 45, 50, 55, 59, 64], eb: [39, 44, 49, 54, 58, 63], drop_d: [38, 45, 50, 55, 59, 64]}
+    hands: null
+    kit: null
+  bass:
+    stem: bass
+    display_instrument: bass
+    tool: pyin
+    tool_params:
+      version: librosa pyin
+      sample_rate: 22050
+      fmin: 35.0
+      fmax: 300.0
+      frame_length: 2048
+      hop_length: 256
+      median_seconds: 0.05
+      max_gap_seconds: 0.03
+      min_note_seconds: 0.06
+      round_digits: 4
+    layout: tab
+    show_chords: true
+    midi_channel: 2
+    octave_rule: false
+    octave_shift: 0
+    octave_below_share: 1.0
+    tuning: standard
+    tunings: {standard: [28, 33, 38, 43], eb: [27, 32, 37, 42]}
+    hands: null
+    kit: null
+  piano:
+    stem: piano
+    display_instrument: piano
+    tool: transkun
+    tool_params:
+      version: transkun 2
+      device: cuda
+      velocity_max: 127.0
+    layout: grand
+    show_chords: true
+    midi_channel: 3
+    octave_rule: false
+    octave_shift: 0
+    octave_below_share: 1.0
+    tuning: none
+    tunings: {none: []}
+    hands:
+      split_midi: 60
+      max_span: 14
+      split_cost: 0.5
+      span_cost: 5.0
+      continuity_cost: 0.2
+      beam_width: 16
+    kit: null
+  vocals:
+    stem: vocals
+    display_instrument: violin
+    tool: pyin
+    tool_params:
+      version: librosa pyin
+      sample_rate: 22050
+      fmin: 130.8
+      fmax: 1046.5
+      frame_length: 2048
+      hop_length: 256
+      median_seconds: 0.05
+      max_gap_seconds: 0.03
+      min_note_seconds: 0.08
+      round_digits: 4
+    layout: mono
+    show_chords: true
+    midi_channel: 4
+    octave_rule: true
+    octave_shift: 12
+    octave_below_share: 0.1
+    tuning: none
+    tunings: {none: []}
+    hands: null
+    kit: null
+  drums:
+    stem: drums
+    display_instrument: drums
+    tool: adtof
+    tool_params:
+      version: adtof-pytorch
+      velocity_max: 127.0
+      note_seconds: 0.3
+    layout: percussion
+    show_chords: false
+    midi_channel: 10
+    octave_rule: false
+    octave_shift: 0
+    octave_below_share: 1.0
+    tuning: none
+    tunings: {none: []}
+    hands: null
+    kit:
+      - {midi: 35, name: Kick, instrument_id: D35, midi_unpitched: 36, display_step: F, display_octave: 4, notehead: normal, voice: 2}
+      - {midi: 38, name: Snare, instrument_id: D38, midi_unpitched: 39, display_step: C, display_octave: 5, notehead: normal, voice: 2}
+      - {midi: 47, name: Tom, instrument_id: D47, midi_unpitched: 48, display_step: E, display_octave: 5, notehead: normal, voice: 2}
+      - {midi: 42, name: Hi-Hat, instrument_id: D42, midi_unpitched: 43, display_step: G, display_octave: 5, notehead: x, voice: 1}
+      - {midi: 49, name: Cymbal, instrument_id: D49, midi_unpitched: 50, display_step: A, display_octave: 5, notehead: x, voice: 1}
+
+clean:
+  guitar: &clean_poly
+    input_range: null
+    correct_offset: true
+    grid_ticks: 3
+    min_note_seconds: 0.06
+    new_onset_amp: 0.4
+    merge_fragments: true
+    harmonic_filter: true
+    ghost_intervals: [12, 19, 24, 28, 31, 36]
+    ghost_max_amp: 0.5
+    ghost_lower_min_amp: 0.3
+    redetect_filter: true
+    redetect_window_ticks: 12
+    redetect_max_amp: 0.5
+    redetect_amp_ratio: 0.8
+    repeat_detection: true
+    repeat_similarity: 0.6
+    repeat_min_bars: 3
+    template_vote_share: 0.5
+    template_coverage: 0.7
+    high_amp: 0.5
+    drop_amp: 0.35
+    evidence_threshold: 0.3
+    inferred_length_ticks: 6
+    round_digits: 3
+    evidence:
+      enabled: true
+      file: model_output.npz
+      array: note
+      frames_per_second: 86.13
+      lowest_midi: 21
+  bass:
+    <<: *clean_poly
+    harmonic_filter: false
+    redetect_filter: false
+    new_onset_amp: 0.6
+    high_amp: 0.3
+    drop_amp: 0.03
+    evidence:
+      enabled: false
+      file: none
+      array: none
+      frames_per_second: 86.13
+      lowest_midi: 21
+  piano:
+    <<: *clean_poly
+    harmonic_filter: false
+    redetect_filter: false
+    repeat_detection: false
+    high_amp: 0.2
+    drop_amp: 0.05
+    evidence:
+      enabled: false
+      file: none
+      array: none
+      frames_per_second: 86.13
+      lowest_midi: 21
+  vocals:
+    <<: *clean_poly
+    redetect_filter: false
+    input_range: [48, 84]
+    harmonic_filter: false
+    repeat_detection: false
+    merge_fragments: false
+    min_note_seconds: 0.08
+    high_amp: 0.2
+    drop_amp: 0.03
+    evidence:
+      enabled: false
+      file: none
+      array: none
+      frames_per_second: 86.13
+      lowest_midi: 21
+  drums:
+    <<: *clean_poly
+    harmonic_filter: false
+    redetect_filter: false
+    repeat_detection: false
+    merge_fragments: false
+    correct_offset: true
+    min_note_seconds: 0.0
+    high_amp: 0.2
+    drop_amp: 0.0
+    evidence:
+      enabled: false
+      file: none
+      array: none
+      frames_per_second: 86.13
+      lowest_midi: 21
+
+quantize:
+  guitar: &quantize_common
+    straight_grid_ticks: 3
+    triplet_grid_ticks: 4
+    triplets: true
+    triplet_beat_type: 4
+    triplet_min_notes: 3
+    triplet_min_improvement: 0.3
+    monophonic: false
+  bass:
+    <<: *quantize_common
+    monophonic: true
+  piano:
+    <<: *quantize_common
+  vocals:
+    <<: *quantize_common
+    monophonic: true
+  drums:
+    <<: *quantize_common
+    triplets: false
+
+notation:
+  confidence_colors: true
+  colors: {high: "", inferred: "#0066CC", low: "#E06C00"}
+  compound_tempo: {beat_type: 8, round_digits: 1}
+  clefs:
+    treble: {sign: G, line: 2, octave_change: 0}
+    treble_8vb: {sign: G, line: 2, octave_change: -1}
+    bass: {sign: F, line: 4, octave_change: 0}
+    bass_8vb: {sign: F, line: 4, octave_change: -1}
+    percussion: {sign: percussion, line: 2, octave_change: 0}
+    tab: {sign: TAB, line: 5, octave_change: 0}
+  rhythm:
+    compound_beat_type: 8
+    meter_groups:
+      "2/4": [1, 1]
+      "3/4": [1, 1, 1]
+      "4/4": [2, 2]
+      "5/4": [3, 2]
+      "6/4": [3, 3]
+      "6/8": [3, 3]
+      "9/8": [3, 3, 3]
+      "12/8": [3, 3, 3, 3]
+  fingering:
+    max_fret: 22
+    max_span: 5
+    span_cost: 0.5
+    shift_cost: 1.0
+    hand_reach: 3.0
+    high_position_cost: 0.1
+    max_candidates: 64
+  voices:
+    sustain_voice_min_ticks: 12
+    never_ticks: 1000000
+    second_voice: 2
+    tab_staff: 2
+    tab_voice: 5
+    grand_lower_staff: 2
+    grand_lower_voice: 5
+
+merge:
+  keep_tab: true
+  score_dir: score
+
+report:
+  file: report.md
+  min_notes_in_bar: 3
+  top_bars: 8
+  top_list: 20
+  milliseconds_per_second: 1000.0
+  melody_part: vocals
+  drop_reasons: [range, short, merged, ghost, redetected, weak]
+
+evaluate:
+  onset_tolerance: 0.05

@@ -1,0 +1,31 @@
+# Instrument definitions: range, clef, tuning, MIDI program, voices, transcription tool, and staff order.
+violin:
+  part_name: Violin
+  midi_program: 41
+  range: [55, 103]
+  score_order: 1
+  staves: [{kind: treble}]
+guitar:
+  part_name: Electric Guitar
+  midi_program: 28
+  range: [40, 88]
+  score_order: 2
+  staves: [{kind: treble_8vb}, {kind: tab}]
+piano:
+  part_name: Piano
+  midi_program: 1
+  range: [21, 108]
+  score_order: 3
+  staves: [{kind: treble}, {kind: bass}]
+bass:
+  part_name: Electric Bass
+  midi_program: 34
+  range: [28, 67]
+  score_order: 4
+  staves: [{kind: bass_8vb}, {kind: tab}]
+drums:
+  part_name: Drumset
+  midi_program: 1
+  range: [35, 81]
+  score_order: 5
+  staves: [{kind: percussion}]

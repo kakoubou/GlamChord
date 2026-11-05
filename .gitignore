@@ -1,0 +1,44 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Pipeline outputs
+outputs/
+sample/
+tests/data/
+
+# Tool scripts
+tool_scripts/
+
+# External code, tool environments, and caches (see docs/spec.md 4.4)
+vendor/
+envs/*/
+!envs/locks/
+.cache/
+
+# Audio and video
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.ogg
+*.opus
+*.mp4
+*.mkv
+*.webm
+
+# Model weights
+*.pt
+*.pth
+*.th
+*.ckpt
+*.onnx
+
+# Claude Code
+.claude/
+
+# Personal notes
+memo.md
+docs/spec.md
+CLAUDE.md

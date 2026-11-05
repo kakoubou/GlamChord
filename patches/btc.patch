@@ -1,0 +1,85 @@
+diff --git a/audio_dataset.py b/audio_dataset.py
+index b88f591..22f4920 100644
+--- a/audio_dataset.py
++++ b/audio_dataset.py
+@@ -206,7 +206,7 @@ def _collate_fn(batch):
+         sample = batch[i]
+         feature = sample['feature']
+         chord = sample['chord']
+-        diff = np.diff(chord, axis=0).astype(np.bool)
++        diff = np.diff(chord, axis=0).astype(bool)
+         idx = np.insert(diff, 0, True, axis=0)
+         chord_lens[i] = np.sum(idx).item(0)
+         chords.extend(chord)
+diff --git a/test.py b/test.py
+index a11e26f..abf9a20 100644
+--- a/test.py
++++ b/test.py
+@@ -15,8 +15,8 @@ device = torch.device("cuda" if use_cuda else "cpu")
+ # hyperparameters
+ parser = argparse.ArgumentParser()
+ parser.add_argument('--voca', default=True, type=lambda x: (str(x).lower() == 'true'))
+-parser.add_argument('--audio_dir', type=str, default='./test')
+-parser.add_argument('--save_dir', type=str, default='./test')
++parser.add_argument('--audio_dir', type=str, default='./input')
++parser.add_argument('--save_dir', type=str, default='./output')
+ args = parser.parse_args()
+ 
+ config = HParams.load("run_config.yaml")
+@@ -36,7 +36,7 @@ model = BTC_model(config=config.model).to(device)
+ 
+ # Load model
+ if os.path.isfile(model_file):
+-    checkpoint = torch.load(model_file)
++    checkpoint = torch.load(model_file, weights_only=False)
+     mean = checkpoint['mean']
+     std = checkpoint['std']
+     model.load_state_dict(checkpoint['model'])
+@@ -88,7 +88,7 @@ for i, audio_path in enumerate(audio_paths):
+     # lab file write
+     if not os.path.exists(args.save_dir):
+         os.makedirs(args.save_dir)
+-    save_path = os.path.join(args.save_dir, os.path.split(audio_path)[-1].replace('.mp3', '').replace('.wav', '') + '.lab')
++    save_path = os.path.join(args.save_dir, os.path.splitext(os.path.split(audio_path)[-1])[0] + '.lab')
+     with open(save_path, 'w') as f:
+         for line in lines:
+             f.write(line)
+diff --git a/utils/hparams.py b/utils/hparams.py
+index a78cf42..38c16d8 100644
+--- a/utils/hparams.py
++++ b/utils/hparams.py
+@@ -26,7 +26,7 @@ class HParams(object):
+     @classmethod
+     def load(cls, path):
+         with open(path, 'r') as f:
+-            return cls(**yaml.load(f))
++            return cls(**yaml.load(f, Loader=yaml.FullLoader))
+ 
+ 
+ if __name__ == '__main__':
+diff --git a/utils/mir_eval_modules.py b/utils/mir_eval_modules.py
+index b385b00..9a5b859 100644
+--- a/utils/mir_eval_modules.py
++++ b/utils/mir_eval_modules.py
+@@ -48,7 +48,7 @@ def audio_file_to_features(audio_file, config):
+ # Audio files with format of wav and mp3
+ def get_audio_paths(audio_dir):
+     return [os.path.join(root, fname) for (root, dir_names, file_names) in os.walk(audio_dir, followlinks=True)
+-            for fname in file_names if (fname.lower().endswith('.wav') or fname.lower().endswith('.mp3'))]
++            for fname in file_names if (fname.lower().endswith('.wav') or fname.lower().endswith('.mp3') or fname.lower().endswith('.flac'))]
+ 
+ class metrics():
+     def __init__(self):
+diff --git a/utils/transformer_modules.py b/utils/transformer_modules.py
+index dd5996e..cd78123 100644
+--- a/utils/transformer_modules.py
++++ b/utils/transformer_modules.py
+@@ -27,7 +27,7 @@ def _gen_timing_signal(length, channels, min_timescale=1.0, max_timescale=1.0e4)
+             math.log(float(max_timescale) / float(min_timescale)) /
+             (float(num_timescales) - 1))
+     inv_timescales = min_timescale * np.exp(
+-        np.arange(num_timescales).astype(np.float) * -log_timescale_increment)
++        np.arange(num_timescales).astype(float) * -log_timescale_increment)
+     scaled_time = np.expand_dims(position, 1) * np.expand_dims(inv_timescales, 0)
+ 
+     signal = np.concatenate([np.sin(scaled_time), np.cos(scaled_time)], axis=1)
