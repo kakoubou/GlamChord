@@ -26,6 +26,7 @@ tools:
     transkun: envs/transkun/bin/python
     bs-roformer: envs/bs-roformer/bin/python
     adtof: envs/adtof/bin/python
+    muscriptor: envs/muscriptor/bin/python
   musescore:
     app_id: org.musescore.MuseScore
     command: mscore
@@ -196,14 +197,14 @@ parts:
   guitar:
     stem: guitar
     display_instrument: guitar
-    tool: basic-pitch
+    tool: muscriptor      # MuScriptor_test branch; main uses basic-pitch
     tool_params:
-      version: basic-pitch 0.4.0
-      onset_threshold: 0.5
-      frame_threshold: 0.3
-      minimum_note_length: 60.0
-      minimum_frequency: 60.0
-      maximum_frequency: 1500.0
+      version: muscriptor 0.4.0 (8a1ef88) medium
+      model: medium
+      device: cuda
+      instruments: [clean_electric_guitar, distorted_electric_guitar, acoustic_guitar]
+      beam_size: 1
+      amp: 1.0              # MuScriptor gives no velocity or confidence
     layout: tab
     show_chords: true
     midi_channel: 1
@@ -217,18 +218,14 @@ parts:
   bass:
     stem: bass
     display_instrument: bass
-    tool: pyin
+    tool: muscriptor      # MuScriptor_test branch; main uses pyin
     tool_params:
-      version: librosa pyin
-      sample_rate: 22050
-      fmin: 35.0
-      fmax: 300.0
-      frame_length: 2048
-      hop_length: 256
-      median_seconds: 0.05
-      max_gap_seconds: 0.03
-      min_note_seconds: 0.06
-      round_digits: 4
+      version: muscriptor 0.4.0 (8a1ef88) medium
+      model: medium
+      device: cuda
+      instruments: [electric_bass, acoustic_bass]
+      beam_size: 1
+      amp: 1.0              # MuScriptor gives no velocity or confidence
     layout: tab
     show_chords: true
     midi_channel: 2
@@ -242,16 +239,14 @@ parts:
   piano:
     stem: piano
     display_instrument: piano
-    tool: basic-pitch       # transkun is installed too, but on a real keyboard stem it gave only 44 ms fragments
+    tool: muscriptor      # MuScriptor_test branch; main uses basic-pitch
     tool_params:
-      version: basic-pitch 0.4.0
-      onset_threshold: 0.5
-      frame_threshold: 0.3
-      minimum_note_length: 60.0
-      minimum_frequency: 27.5
-      maximum_frequency: 4186.0
-      device: cuda          # used by transkun
-      velocity_max: 127.0   # used by transkun
+      version: muscriptor 0.4.0 (8a1ef88) medium
+      model: medium
+      device: cuda
+      instruments: [acoustic_piano, electric_piano]
+      beam_size: 1
+      amp: 1.0              # MuScriptor gives no velocity or confidence
     layout: grand
     show_chords: true
     midi_channel: 3
@@ -271,18 +266,14 @@ parts:
   vocals:
     stem: vocals
     display_instrument: violin
-    tool: pyin
+    tool: muscriptor      # MuScriptor_test branch; main uses pyin
     tool_params:
-      version: librosa pyin
-      sample_rate: 22050
-      fmin: 130.8
-      fmax: 1046.5
-      frame_length: 2048
-      hop_length: 256
-      median_seconds: 0.05
-      max_gap_seconds: 0.03
-      min_note_seconds: 0.08
-      round_digits: 4
+      version: muscriptor 0.4.0 (8a1ef88) medium
+      model: medium
+      device: cuda
+      instruments: [voice]
+      beam_size: 1
+      amp: 1.0              # MuScriptor gives no velocity or confidence
     layout: mono
     show_chords: true
     midi_channel: 4
@@ -344,7 +335,7 @@ clean:
     inferred_length_ticks: 6
     round_digits: 3
     evidence:
-      enabled: true
+      enabled: false        # MuScriptor_test: the Basic Pitch activations do not exist
       file: model_output.npz
       array: note
       frames_per_second: 86.13

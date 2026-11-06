@@ -23,7 +23,8 @@ def transcribe(song: Song, instrument: str) -> str:
     out = part_dir(song, instrument)
     tool_output = out / "tool_output"
     tool_output.mkdir(parents=True, exist_ok=True)
-    runners = {"basic-pitch": _basic_pitch, "pyin": _pyin, "transkun": _transkun, "adtof": _adtof}
+    runners = {"basic-pitch": _basic_pitch, "pyin": _pyin, "transkun": _transkun, "adtof": _adtof,
+               "muscriptor": _muscriptor}
     notes, version = runners[tool](song, instrument, stem, tool_output, params["tool_params"])
     write_json(out / "raw_notes.json", {"instrument": instrument, "tool": tool, "tool_version": version,
                                         "params": params["tool_params"], "notes": notes})
@@ -56,6 +57,15 @@ def _adtof(song: Song, instrument: str, stem: Path, tool_output: Path, params: d
                 env_name="adtof", adapter="adtof_transcribe.py",
                 params={"input": str(stem), "output": str(output), "midi": str(tool_output / "adtof.mid"),
                         "velocity_max": params["velocity_max"], "note_seconds": params["note_seconds"]})
+    return read_json(output)["notes"], params["version"]
+
+
+def _muscriptor(song: Song, instrument: str, stem: Path, tool_output: Path, params: dict) -> tuple[list[dict], str]:
+    output = tool_output / "notes.json"
+    run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step=f"parts.{instrument}.transcribe",
+                env_name="muscriptor", adapter="muscriptor_transcribe.py",
+                params={"input": str(stem), "output": str(output), "model": params["model"], "device": params["device"],
+                        "instruments": params["instruments"], "beam_size": params["beam_size"], "amp": params["amp"]})
     return read_json(output)["notes"], params["version"]
 
 

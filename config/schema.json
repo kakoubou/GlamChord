@@ -79,6 +79,7 @@
       "beat-this",
       "bs-roformer",
       "btc",
+      "muscriptor",
       "transkun",
       "uvr"
      ],
@@ -102,6 +103,9 @@
        "type": "string"
       },
       "adtof": {
+       "type": "string"
+      },
+      "muscriptor": {
        "type": "string"
       }
      }
@@ -917,30 +921,33 @@
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "frame_threshold",
-        "maximum_frequency",
-        "minimum_frequency",
-        "minimum_note_length",
-        "onset_threshold",
+        "amp",
+        "beam_size",
+        "device",
+        "instruments",
+        "model",
         "version"
        ],
        "properties": {
         "version": {
          "type": "string"
         },
-        "onset_threshold": {
-         "type": "number"
+        "model": {
+         "type": "string"
         },
-        "frame_threshold": {
-         "type": "number"
+        "device": {
+         "type": "string"
         },
-        "minimum_note_length": {
-         "type": "number"
+        "instruments": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
         },
-        "minimum_frequency": {
-         "type": "number"
+        "beam_size": {
+         "type": "integer"
         },
-        "maximum_frequency": {
+        "amp": {
          "type": "number"
         }
        }
@@ -1006,47 +1013,34 @@
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "fmax",
-        "fmin",
-        "frame_length",
-        "hop_length",
-        "max_gap_seconds",
-        "median_seconds",
-        "min_note_seconds",
-        "round_digits",
-        "sample_rate",
+        "amp",
+        "beam_size",
+        "device",
+        "instruments",
+        "model",
         "version"
        ],
        "properties": {
         "version": {
          "type": "string"
         },
-        "sample_rate": {
+        "model": {
+         "type": "string"
+        },
+        "device": {
+         "type": "string"
+        },
+        "instruments": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "beam_size": {
          "type": "integer"
         },
-        "fmin": {
+        "amp": {
          "type": "number"
-        },
-        "fmax": {
-         "type": "number"
-        },
-        "frame_length": {
-         "type": "integer"
-        },
-        "hop_length": {
-         "type": "integer"
-        },
-        "median_seconds": {
-         "type": "number"
-        },
-        "max_gap_seconds": {
-         "type": "number"
-        },
-        "min_note_seconds": {
-         "type": "number"
-        },
-        "round_digits": {
-         "type": "integer"
         }
        }
       },
@@ -1111,38 +1105,33 @@
        "type": "object",
        "additionalProperties": false,
        "required": [
+        "amp",
+        "beam_size",
         "device",
-        "frame_threshold",
-        "maximum_frequency",
-        "minimum_frequency",
-        "minimum_note_length",
-        "onset_threshold",
-        "velocity_max",
+        "instruments",
+        "model",
         "version"
        ],
        "properties": {
         "version": {
          "type": "string"
         },
-        "onset_threshold": {
-         "type": "number"
-        },
-        "frame_threshold": {
-         "type": "number"
-        },
-        "minimum_note_length": {
-         "type": "number"
-        },
-        "minimum_frequency": {
-         "type": "number"
-        },
-        "maximum_frequency": {
-         "type": "number"
+        "model": {
+         "type": "string"
         },
         "device": {
          "type": "string"
         },
-        "velocity_max": {
+        "instruments": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "beam_size": {
+         "type": "integer"
+        },
+        "amp": {
          "type": "number"
         }
        }
@@ -1239,47 +1228,34 @@
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "fmax",
-        "fmin",
-        "frame_length",
-        "hop_length",
-        "max_gap_seconds",
-        "median_seconds",
-        "min_note_seconds",
-        "round_digits",
-        "sample_rate",
+        "amp",
+        "beam_size",
+        "device",
+        "instruments",
+        "model",
         "version"
        ],
        "properties": {
         "version": {
          "type": "string"
         },
-        "sample_rate": {
+        "model": {
+         "type": "string"
+        },
+        "device": {
+         "type": "string"
+        },
+        "instruments": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "beam_size": {
          "type": "integer"
         },
-        "fmin": {
+        "amp": {
          "type": "number"
-        },
-        "fmax": {
-         "type": "number"
-        },
-        "frame_length": {
-         "type": "integer"
-        },
-        "hop_length": {
-         "type": "integer"
-        },
-        "median_seconds": {
-         "type": "number"
-        },
-        "max_gap_seconds": {
-         "type": "number"
-        },
-        "min_note_seconds": {
-         "type": "number"
-        },
-        "round_digits": {
-         "type": "integer"
         }
        }
       },

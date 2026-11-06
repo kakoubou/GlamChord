@@ -98,7 +98,8 @@ def ensure_env(root: Path, name: str, spec: dict) -> None:
     if "editable" in spec:
         _run(["uv", "pip", "install", "--python", str(path / "bin/python"), "--no-deps", "-e", str(root / spec["editable"])])
         # External code stays exactly as locked: undo what the build wrote into its tracked files.
-        _run(["git", "checkout", "--", spec["restore_after_install"]], cwd=root / spec["editable"])
+        if "restore_after_install" in spec:
+            _run(["git", "checkout", "--", spec["restore_after_install"]], cwd=root / spec["editable"])
     stamp.write_text(wanted + "\n")
 
 

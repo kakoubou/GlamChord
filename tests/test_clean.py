@@ -121,7 +121,8 @@ def test_instruments_option_overrides_selection(cfg):
 
 
 def test_pitch_curve_segmentation(cfg):
-    params = cfg["parts"]["vocals"]["tool_params"]
+    # pYIN segmentation values from main; the vocals tool may be switched to another transcriber in config.
+    params = {"median_seconds": 0.05, "max_gap_seconds": 0.03, "min_note_seconds": 0.08, "round_digits": 4}
     hop = 0.01
     times = np.arange(0.0, 1.0, hop)
     midi = np.full(100, np.nan)
