@@ -205,6 +205,7 @@ parts:
       instruments: [clean_electric_guitar, distorted_electric_guitar, acoustic_guitar]
       beam_size: 1
       amp: 1.0              # MuScriptor gives no velocity or confidence
+      pitch_map: null
     layout: tab
     show_chords: true
     midi_channel: 1
@@ -226,6 +227,7 @@ parts:
       instruments: [electric_bass, acoustic_bass]
       beam_size: 1
       amp: 1.0              # MuScriptor gives no velocity or confidence
+      pitch_map: null
     layout: tab
     show_chords: true
     midi_channel: 2
@@ -247,6 +249,7 @@ parts:
       instruments: [acoustic_piano, electric_piano]
       beam_size: 1
       amp: 1.0              # MuScriptor gives no velocity or confidence
+      pitch_map: null
     layout: grand
     show_chords: true
     midi_channel: 3
@@ -274,6 +277,7 @@ parts:
       instruments: [voice]
       beam_size: 1
       amp: 1.0              # MuScriptor gives no velocity or confidence
+      pitch_map: null
     layout: mono
     show_chords: true
     midi_channel: 4
@@ -287,11 +291,17 @@ parts:
   drums:
     stem: drums
     display_instrument: drums
-    tool: adtof
+    tool: muscriptor      # MuScriptor_test branch; main uses adtof
     tool_params:
-      version: adtof-pytorch
-      velocity_max: 127.0
-      note_seconds: 0.3
+      version: muscriptor 0.4.0 (8a1ef88) medium
+      model: medium
+      device: cuda
+      instruments: [drums]
+      beam_size: 1
+      amp: 1.0              # MuScriptor gives no velocity or confidence
+      # General MIDI drum numbers it gives -> the five kit classes below. Open hi-hat joins the hi-hat.
+      pitch_map: {35: 35, 36: 35, 37: 38, 38: 38, 39: 38, 40: 38, 41: 47, 43: 47, 45: 47, 47: 47, 48: 47, 50: 47,
+                  42: 42, 44: 42, 46: 42, 49: 49, 51: 49, 52: 49, 53: 49, 55: 49, 57: 49, 59: 49}
     layout: percussion
     show_chords: false
     midi_channel: 10

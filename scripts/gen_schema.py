@@ -11,7 +11,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 # Keys whose map keys are free-form. A null default accepts any type.
 FREE_FORM_MAPS = {"env_paths", "env_values", "env", "stems", "bar_prior_cost", "triple_map", "eighth_pulse_map", "mid_accent_map",
-                  "instruments", "tunings", "meter_groups", "colors"}
+                  "instruments", "tunings", "meter_groups", "colors", "pitch_map"}
 
 
 def infer(value, key=""):

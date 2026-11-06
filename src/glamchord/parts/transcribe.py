@@ -65,7 +65,8 @@ def _muscriptor(song: Song, instrument: str, stem: Path, tool_output: Path, para
     run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step=f"parts.{instrument}.transcribe",
                 env_name="muscriptor", adapter="muscriptor_transcribe.py",
                 params={"input": str(stem), "output": str(output), "model": params["model"], "device": params["device"],
-                        "instruments": params["instruments"], "beam_size": params["beam_size"], "amp": params["amp"]})
+                        "instruments": params["instruments"], "beam_size": params["beam_size"], "amp": params["amp"],
+                        "pitch_map": params["pitch_map"]})
     return read_json(output)["notes"], params["version"]
 
 

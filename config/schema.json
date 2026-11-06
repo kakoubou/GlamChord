@@ -926,6 +926,7 @@
         "device",
         "instruments",
         "model",
+        "pitch_map",
         "version"
        ],
        "properties": {
@@ -949,7 +950,8 @@
         },
         "amp": {
          "type": "number"
-        }
+        },
+        "pitch_map": {}
        }
       },
       "layout": {
@@ -1018,6 +1020,7 @@
         "device",
         "instruments",
         "model",
+        "pitch_map",
         "version"
        ],
        "properties": {
@@ -1041,7 +1044,8 @@
         },
         "amp": {
          "type": "number"
-        }
+        },
+        "pitch_map": {}
        }
       },
       "layout": {
@@ -1110,6 +1114,7 @@
         "device",
         "instruments",
         "model",
+        "pitch_map",
         "version"
        ],
        "properties": {
@@ -1133,7 +1138,8 @@
         },
         "amp": {
          "type": "number"
-        }
+        },
+        "pitch_map": {}
        }
       },
       "layout": {
@@ -1233,6 +1239,7 @@
         "device",
         "instruments",
         "model",
+        "pitch_map",
         "version"
        ],
        "properties": {
@@ -1256,7 +1263,8 @@
         },
         "amp": {
          "type": "number"
-        }
+        },
+        "pitch_map": {}
        }
       },
       "layout": {
@@ -1320,19 +1328,38 @@
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "note_seconds",
-        "velocity_max",
+        "amp",
+        "beam_size",
+        "device",
+        "instruments",
+        "model",
+        "pitch_map",
         "version"
        ],
        "properties": {
         "version": {
          "type": "string"
         },
-        "velocity_max": {
+        "model": {
+         "type": "string"
+        },
+        "device": {
+         "type": "string"
+        },
+        "instruments": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "beam_size": {
+         "type": "integer"
+        },
+        "amp": {
          "type": "number"
         },
-        "note_seconds": {
-         "type": "number"
+        "pitch_map": {
+         "type": "object"
         }
        }
       },
