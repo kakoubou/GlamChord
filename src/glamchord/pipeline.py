@@ -9,7 +9,7 @@ from glamchord import chords as chordmod
 from glamchord import media
 from glamchord.constants import SCHEMA_VERSION
 from glamchord.jsonio import read_json, write_json
-from glamchord.select import decide, max_window_rms
+from glamchord.select import decide, max_mix_share, max_window_rms
 from glamchord.song import Song
 from glamchord.tools import run_adapter
 
@@ -143,15 +143,18 @@ def step_select(song: Song, forced: list[str] | None) -> None:
     stems = song.cfg["separate"]
 
     def action() -> str:
-        levels = {name: max_window_rms(song.dir / stems["stems_dir"] / f"{name}.wav", params["window_seconds"])
-                  for name in stems["sources"]}
-        write_json(song.dir / "selection.json", decide(levels, params, forced))
+        paths = {name: song.dir / stems["stems_dir"] / f"{name}.wav" for name in stems["sources"]}
+        mix = song.dir / song.cfg["prepare"]["audio_file"]
+        levels = {name: max_window_rms(path, params["window_seconds"]) for name, path in paths.items()}
+        shares = {name: max_mix_share(path, mix, params["window_seconds"], params["mix_floor_ratio"])
+                  for name, path in paths.items()}
+        write_json(song.dir / "selection.json", decide(levels, params, forced, shares))
         return "select"
 
     marker = song.dir / "logs" / "instruments_request.txt"
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(",".join(forced) if forced else "auto")
-    song.manifest.run("select", inputs=[*_stems(song), "logs/instruments_request.txt"], outputs=["selection.json"], cfg=song.cfg,
+    song.manifest.run("select", inputs=[*_stems(song), song.cfg["prepare"]["audio_file"], "logs/instruments_request.txt"], outputs=["selection.json"], cfg=song.cfg,
                       sections=["select"], force=song.force, action=action)
 
 

@@ -142,3 +142,34 @@ def test_pitch_curve_segmentation(cfg):
     notes = segment_pitch_curve(times, midi, np.ones(100), np.ones(100), params)
     assert [n["pitch"] for n in notes] == [60, 62]
     assert notes[0]["start_t"] == 0.1
+
+
+def test_quiet_stem_carrying_part_of_the_mix_is_kept(cfg):
+    # feeling_good: a piano heard only in the intro is 22% of the loudest stem but all of the mix there.
+    levels = {"drums": 0.138, "bass": 0.108, "piano": 0.030, "other": 0.027}
+    shares = {"drums": 0.76, "bass": 0.91, "piano": 1.0, "other": 0.17}
+    result = decide(levels, cfg["select"], None, shares)
+    assert result["instruments"] == ["drums", "bass", "piano"]
+    assert "混音" in result["stems"]["piano"]["reason"]
+
+
+def test_quiet_stem_with_small_mix_share_is_skipped(cfg):
+    # cant_stop has no keyboard: its piano stem is 11% of the loudest and at most 8% of the mix.
+    levels = {"guitar": 0.12, "piano": 0.013}
+    shares = {"guitar": 1.0, "piano": 0.08}
+    assert decide(levels, cfg["select"], None, shares)["instruments"] == ["guitar"]
+
+
+def test_mix_share_ignores_near_silent_windows(tmp_path, cfg):
+    import numpy as np
+    import soundfile as sf
+    from glamchord.select import max_mix_share
+    sr = 8000
+    t = np.arange(sr * 20) / sr
+    loud = np.sin(2 * np.pi * 220 * t) * (t < 10)
+    hiss = 1e-4 * np.sin(2 * np.pi * 330 * t) * (t >= 10)
+    sf.write(tmp_path / "mix.wav", loud + hiss, sr)
+    sf.write(tmp_path / "stem.wav", hiss, sr)
+    params = cfg["select"]
+    assert max_mix_share(tmp_path / "stem.wav", tmp_path / "mix.wav", params["window_seconds"],
+                         params["mix_floor_ratio"]) < params["min_mix_share"]

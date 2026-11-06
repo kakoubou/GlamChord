@@ -201,6 +201,8 @@ chords:
 select:
   window_seconds: 8.0
   min_ratio: 0.25
+  min_mix_share: 0.2       # or: in its most prominent window the stem holds this RMS share of the mix
+  mix_floor_ratio: 0.05    # windows where the mix is below this share of its loudest window are ignored
   never_auto: [other]
   round_digits: 4
 

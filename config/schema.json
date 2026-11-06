@@ -903,7 +903,9 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
+    "min_mix_share",
     "min_ratio",
+    "mix_floor_ratio",
     "never_auto",
     "round_digits",
     "window_seconds"
@@ -913,6 +915,12 @@
      "type": "number"
     },
     "min_ratio": {
+     "type": "number"
+    },
+    "min_mix_share": {
+     "type": "number"
+    },
+    "mix_floor_ratio": {
      "type": "number"
     },
     "never_auto": {
