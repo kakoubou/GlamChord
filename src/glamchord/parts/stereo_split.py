@@ -12,7 +12,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 
-from glamchord.constants import DECIBELS_PER_POWER_DECADE, TWO
+from glamchord.constants import DECIBELS_PER_POWER_DECADE, MIDI_PITCHES, TWO
 from glamchord.jsonio import read_json, write_json
 from glamchord.song import Song
 
@@ -110,6 +110,55 @@ def compose(whole: list[dict], left: list[dict], right: list[dict], bars: list[d
     return sorted(first, key=order), sorted(second, key=order), owners
 
 
+def pitch_profile(pitches: list[int], params: dict) -> np.ndarray:
+    """Smoothed share of notes per MIDI pitch: where in the register this player usually plays."""
+    histogram = np.bincount(np.array(pitches, dtype=int), minlength=MIDI_PITCHES).astype(float)[:MIDI_PITCHES]
+    offsets = np.arange(-params["profile_radius"], params["profile_radius"] + 1)
+    kernel = np.exp(-(offsets / params["profile_sigma"]) ** TWO / TWO)
+    smoothed = np.convolve(histogram, kernel, mode="same")
+    return smoothed / max(smoothed.sum(), np.finfo(float).tiny) + params["profile_floor"]
+
+
+def remove_bleed(left: list[dict], right: list[dict], bars: list[dict], labels: list[str | None], params: dict
+                 ) -> tuple[list[list[dict]], list[list[dict]]]:
+    """Drop notes a side picked up from the other player, in two-player bars only.
+
+    The players are told apart the way a listener does without stereo: by register. Each side's
+    profile comes from its notes the other side does not share. A note the other side also plays
+    goes to the side whose register it fits (`paired_ratio`); with `unpaired`, a note far inside the
+    other side's register goes too, even when the other side's transcription missed it.
+    feeling_good bars 10-14: guitar 2 plays MIDI 68-73 but had ten notes at 41-46 that were guitar 1's.
+    """
+    if not params["enabled"]:
+        return [left, right], [[], []]
+    tolerance = params["match_tolerance"]
+    two = {i for i, label in enumerate(labels) if label == TWO_PLAYERS}
+
+    def in_two(notes: list[dict]) -> np.ndarray:
+        if not notes:
+            return np.zeros(0, dtype=bool)
+        return np.isin(bar_index(np.array([note["start_t"] for note in notes]), bars), list(two))
+
+    sides = [left, right]
+    active = [in_two(side) for side in sides]
+    paired = [shared_flags(sides[k], sides[1 - k], tolerance) for k in range(TWO)]
+    profiles = [pitch_profile([note["pitch"] for note, a, p in zip(sides[k], active[k], paired[k]) if a and not p], params)
+                for k in range(TWO)]
+    kept: list[list[dict]] = [[], []]
+    dropped: list[list[dict]] = [[], []]
+    for k in range(TWO):
+        own, other = profiles[k], profiles[1 - k]
+        for note, a, p in zip(sides[k], active[k], paired[k]):
+            ratio = other[note["pitch"]] / own[note["pitch"]]
+            if a and p and ratio >= params["paired_ratio"]:
+                dropped[k].append({**note, "reason": "bleed:paired"})
+            elif a and not p and params["unpaired"] and ratio >= params["unpaired_ratio"]:
+                dropped[k].append({**note, "reason": "bleed:register"})
+            else:
+                kept[k].append(note)
+    return kept, dropped
+
+
 def decide_split(left: list[dict], right: list[dict], bars: list[dict], labels: list[str | None], params: dict) -> tuple[bool, str]:
     labelled = [label for label in labels if label is not None]
     two_bars = {i for i, label in enumerate(labels) if label == TWO_PLAYERS}
@@ -151,6 +200,9 @@ def run_split(song: Song, source: str) -> bool:
     labels = bar_labels(sides[0], sides[1], bars, params)
     split, reason = decide_split(sides[0], sides[1], bars, labels, params)
     whole = read_json(part_dir(song, source) / "raw_notes.json")
+    sides, bleed = remove_bleed(sides[0], sides[1], bars, labels, params["bleed"])
+    for name, notes in zip(names, bleed):
+        write_json(out / name / "bleed_notes.json", {"notes": notes})
     first, second, owners = compose(whole["notes"], sides[0], sides[1], bars, labels, (energy_l, energy_r),
                                     sr / params["hop_length"], params)
     if split:
@@ -163,7 +215,8 @@ def run_split(song: Song, source: str) -> bool:
         "split": split, "reason": reason, "parts": names,
         "two_player_bars": [numbers[i] for i, label in enumerate(labels) if label == TWO_PLAYERS],
         "one_player_bars": [[numbers[i], names[owners[i]]] for i, label in enumerate(labels) if label == ONE_PLAYER],
-        "notes": {names[0]: len(first), names[1]: len(second)}})
+        "notes": {names[0]: len(first), names[1]: len(second)},
+        "bleed": {name: len(notes) for name, notes in zip(names, bleed)}})
     return split
 
 
