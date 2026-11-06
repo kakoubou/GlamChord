@@ -2,8 +2,10 @@
 .venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
-# Pipeline outputs
+# Input media and pipeline outputs
+input/
 outputs/
 sample/
 tests/data/
@@ -27,6 +29,13 @@ envs/*/
 *.mp4
 *.mkv
 *.webm
+*.aac
+*.aif
+*.aiff
+*.wma
+*.mov
+*.avi
+*.m4v
 
 # Model weights
 *.pt
@@ -34,6 +43,14 @@ envs/*/
 *.th
 *.ckpt
 *.onnx
+*.safetensors
+*.h5
+*.tflite
+
+# Credentials (the Hugging Face token lives in .cache/huggingface/token)
+.env
+.env.*
+*.token
 
 # Claude Code
 .claude/
