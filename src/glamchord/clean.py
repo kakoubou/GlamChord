@@ -226,7 +226,10 @@ def apply_templates(kept: list[dict], groups: list[RepeatGroup], timemap: TimeMa
             final.append({**note, "confidence": "high", "reasons": ["strong"]})
         else:
             reason = "outside template" if group is not None else "no repeat group"
-            final.append({**note, "confidence": "low", "reasons": [reason]})
+            if params["keep_low_confidence"]:
+                final.append({**note, "confidence": "low", "reasons": [reason]})
+            else:
+                dropped.append({**note, "reason": f"low:{reason}"})
     window_ticks = grid
     for group in groups:
         for index in group.bars:
@@ -288,7 +291,8 @@ def clean_notes(raw: dict, context: dict, params: dict, instrument_range: list[i
     else:
         groups = []
     final, inferred, missing, gone = apply_templates(notes, groups, timemap, context["bars"], evidence, params)
-    stats["weak"] += len(gone)
+    stats["low"] += sum(1 for note in gone if note["reason"].startswith("low:"))
+    stats["weak"] += sum(1 for note in gone if note["reason"].startswith("weak:"))
     dropped += gone
     stats["inferred"] = len(inferred)
     stats["kept"] = len(final)

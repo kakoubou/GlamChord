@@ -341,6 +341,7 @@ clean:
     template_coverage: 0.7
     high_amp: 0.5
     drop_amp: 0.35
+    keep_low_confidence: false   # true keeps notes outside the repeat template (drawn orange); false drops them
     evidence_threshold: 0.3
     inferred_length_ticks: 6
     round_digits: 3
@@ -474,7 +475,7 @@ report:
   melody_part: vocals
   percussion_parts: [drums]
   # Chinese labels for the report; keys are the program's own names.
-  drop_reasons: {range: 超出音域, short: 过短, merged: 合并重复, ghost: 谐波重影, redetected: 余音, weak: 过弱}
+  drop_reasons: {range: 超出音域, short: 过短, merged: 合并重复, ghost: 谐波重影, redetected: 余音, weak: 过弱, low: 低置信度}
   labels:
     stems: {vocals: 人声, drums: 鼓, bass: 贝斯, guitar: 吉他, piano: 钢琴, other: 其他}
     confidence: {high: 高, low: 低, inferred: 推断补出}

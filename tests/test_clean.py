@@ -71,21 +71,31 @@ def test_template_only_fills_with_evidence(cfg):
     assert none["inferred"] == []
 
 
-def test_note_outside_template_is_kept_low(cfg):
+def test_note_outside_template_is_kept_low_when_enabled(cfg):
+    context = simple_context([(4, 4)] * 6)
+    raw = [*_riff_bars(context), _n(context["bars"][2]["start_t"] + 0.25, 70, 0.6)]
+    out = clean_notes(_raw(raw), context, {**_params(cfg), "keep_low_confidence": True}, [40, 88], None)
+    extra = [n for n in out["kept"] if n["pitch"] == 70]
+    assert extra and extra[0]["confidence"] == "low"
+
+
+def test_note_outside_template_is_dropped_by_default(cfg):
     context = simple_context([(4, 4)] * 6)
     raw = [*_riff_bars(context), _n(context["bars"][2]["start_t"] + 0.25, 70, 0.6)]
     out = clean_notes(_raw(raw), context, _params(cfg), [40, 88], None)
-    extra = [n for n in out["kept"] if n["pitch"] == 70]
-    assert extra and extra[0]["confidence"] == "low"
+    assert all(n["pitch"] != 70 for n in out["kept"])
+    assert [n["reason"] for n in out["dropped"] if n["pitch"] == 70] == ["low:outside template"]
+    assert out["stats"]["low"] == 1 and len(out["kept"]) == len(raw) - 1
 
 
 def test_template_never_rewrites_a_detected_pitch(cfg):
     context = simple_context([(4, 4)] * 6)
     raw = _riff_bars(context, skip=(2, 1))
     raw.append(_n(context["bars"][2]["start_t"] + 0.5, 65))     # a real variation at the same position
-    out = clean_notes(_raw(raw), context, _params(cfg), [40, 88], None)
-    bar_notes = [n["pitch"] for n in out["kept"] if context["bars"][2]["start_t"] <= n["start_t"] < context["bars"][2]["end_t"]]
-    assert 65 in bar_notes and 64 not in bar_notes
+    for keep in (True, False):
+        out = clean_notes(_raw(raw), context, {**_params(cfg), "keep_low_confidence": keep}, [40, 88], None)
+        bar_notes = [n["pitch"] for n in out["kept"] if context["bars"][2]["start_t"] <= n["start_t"] < context["bars"][2]["end_t"]]
+        assert 64 not in bar_notes and (65 in bar_notes) == keep
 
 
 def test_only_equal_length_bars_are_compared(cfg):

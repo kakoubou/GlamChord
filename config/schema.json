@@ -1422,6 +1422,7 @@
       "high_amp",
       "inferred_length_ticks",
       "input_range",
+      "keep_low_confidence",
       "merge_fragments",
       "min_note_seconds",
       "new_onset_amp",
@@ -1500,6 +1501,9 @@
       },
       "drop_amp": {
        "type": "number"
+      },
+      "keep_low_confidence": {
+       "type": "boolean"
       },
       "evidence_threshold": {
        "type": "number"
@@ -1556,6 +1560,7 @@
       "high_amp",
       "inferred_length_ticks",
       "input_range",
+      "keep_low_confidence",
       "merge_fragments",
       "min_note_seconds",
       "new_onset_amp",
@@ -1634,6 +1639,9 @@
       },
       "drop_amp": {
        "type": "number"
+      },
+      "keep_low_confidence": {
+       "type": "boolean"
       },
       "evidence_threshold": {
        "type": "number"
@@ -1690,6 +1698,7 @@
       "high_amp",
       "inferred_length_ticks",
       "input_range",
+      "keep_low_confidence",
       "merge_fragments",
       "min_note_seconds",
       "new_onset_amp",
@@ -1769,6 +1778,9 @@
       "drop_amp": {
        "type": "number"
       },
+      "keep_low_confidence": {
+       "type": "boolean"
+      },
       "evidence_threshold": {
        "type": "number"
       },
@@ -1824,6 +1836,7 @@
       "high_amp",
       "inferred_length_ticks",
       "input_range",
+      "keep_low_confidence",
       "merge_fragments",
       "min_note_seconds",
       "new_onset_amp",
@@ -1908,6 +1921,9 @@
       "drop_amp": {
        "type": "number"
       },
+      "keep_low_confidence": {
+       "type": "boolean"
+      },
       "evidence_threshold": {
        "type": "number"
       },
@@ -1963,6 +1979,7 @@
       "high_amp",
       "inferred_length_ticks",
       "input_range",
+      "keep_low_confidence",
       "merge_fragments",
       "min_note_seconds",
       "new_onset_amp",
@@ -2041,6 +2058,9 @@
       },
       "drop_amp": {
        "type": "number"
+      },
+      "keep_low_confidence": {
+       "type": "boolean"
       },
       "evidence_threshold": {
        "type": "number"
@@ -2607,6 +2627,7 @@
      "additionalProperties": false,
      "required": [
       "ghost",
+      "low",
       "merged",
       "range",
       "redetected",
@@ -2630,6 +2651,9 @@
        "type": "string"
       },
       "weak": {
+       "type": "string"
+      },
+      "low": {
        "type": "string"
       }
      }
