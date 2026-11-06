@@ -10,8 +10,21 @@ def _schema(root):
     return json.loads((root / "config/schema.json").read_text())
 
 
-def test_defaults_are_valid(cfg, root):
-    validate(cfg, _schema(root))
+def test_defaults_are_valid(root):
+    # The schema covers the files as written; parts derived from stereo_split are added after validation.
+    data = yaml.safe_load((root / "config/default.yaml").read_text())
+    data["instruments"] = yaml.safe_load((root / "config/instruments.yaml").read_text())
+    validate(data, _schema(root))
+
+
+def test_split_parts_are_derived_from_their_source(cfg):
+    for source, spec in cfg["stereo_split"].items():
+        for index, name in enumerate(spec["parts"]):
+            part = cfg["parts"][name]
+            assert part["split_from"] == source and part["stem"] == name
+            assert part["tool_params"] == cfg["parts"][source]["tool_params"]
+            assert cfg["clean"][name] == cfg["clean"][source]
+            assert cfg["instruments"][name]["part_name"].endswith(spec["part_name_suffixes"][index])
 
 
 def test_missing_key_rejected(cfg, root):

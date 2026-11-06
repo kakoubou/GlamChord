@@ -206,6 +206,29 @@ select:
   never_auto: [other]
   round_digits: 4
 
+# Two players sharing one separated stem, told apart by stereo position (left / right).
+# The stem is split by a soft time-frequency pan mask; each side is transcribed, and bars where the
+# sides play different notes go to two parts. Bars where they agree (one player, or a doubled part)
+# use the whole stem's transcription, in the part of the louder side. Derived parts copy the source
+# part's parts / clean / quantize settings and instrument definition.
+stereo_split:
+  guitar:
+    enabled: true
+    parts: [guitar_1, guitar_2]          # left, right
+    labels: [吉他 1（左）, 吉他 2（右）]
+    part_name_suffixes: [" 1", " 2"]
+    midi_channels: [1, 6]
+    n_fft: 4096
+    hop_length: 1024
+    pan_slope: 1.25            # left mask = clip(0.5 - slope * pan); pan = (|R| - |L|) / (|R| + |L|)
+    match_tolerance: 0.05      # seconds: same pitch this close in onset counts as the same note
+    shared_max: 0.35           # a bar is two players when at most this share of its notes is shared
+    min_bar_notes: 4           # bars with fewer notes on both sides take their neighbours' label
+    smooth_bars: 3             # median filter over bar labels
+    min_split_share: 0.1       # split only when this share of labelled bars has two players
+    min_side_share: 0.15       # ... and each side holds at least this share of the notes in those bars
+    side_dominance_db: 3.0     # in single-player bars, the louder side by this much owns the notes
+
 parts:
   guitar:
     stem: guitar

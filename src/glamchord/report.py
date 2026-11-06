@@ -37,6 +37,21 @@ def _accidentals(name: str) -> str:
     return name[:1] + name[1:].replace("b", "♭").replace("#", "♯")
 
 
+def _ranges(numbers: list[int]) -> str:
+    """Bar numbers as compact ranges: 第 3～7、10 小节."""
+    if not numbers:
+        return "无"
+    spans, start, prev = [], numbers[0], numbers[0]
+    for n in [*numbers[1:], None]:
+        if n is not None and n == prev + 1:
+            prev = n
+            continue
+        spans.append(f"{start}～{prev}" if prev > start else f"{start}")
+        if n is not None:
+            start = prev = n
+    return "第 " + "、".join(spans) + " 小节"
+
+
 def _bars(rows: list[tuple[int, float]]) -> str:
     return "、".join(f"第 {b} 小节（{s * HUNDRED:.0f}%）" for b, s in rows)
 
@@ -75,6 +90,12 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
     lines += ["", "## 分轨", ""]
     for stem, row in selection["stems"].items():
         lines.append(f"- **{stem_label(stem)}**（{stem}）：{'出谱' if row['valid'] else '跳过'}。{row['reason']}")
+    splits = {}
+    for source, spec in cfg["stereo_split"].items():
+        path = song_dir / "parts" / source / "split" / "split.json"
+        if spec["enabled"] and source in selection["instruments"] and path.exists():
+            splits[source] = read_json(path)
+            lines.append(f"- **{stem_label(source)}按左右声道拆分**：{splits[source]['reason']}。")
     if failed:
         lines += ["", "## 失败的音轨", ""] + [f"- **{stem_label(inst)}** 失败，总谱中缺少这件乐器：{why}" for inst, why in failed.items()]
 
@@ -95,6 +116,13 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
         else:
             confidence = labels["confidence"]
             lines.append("- 置信度：" + "、".join(f"{confidence[k] if k in confidence else k} {v}" for k, v in sorted(part["confidence"].items())))
+        for source, result in splits.items():
+            if result["split"] and inst in result["parts"]:
+                side = "左" if inst == result["parts"][0] else "右"
+                single = [bar for bar, owner in result["one_player_bars"] if owner == inst]
+                lines.append(f"- 从{stem_label(source)}音轨按左右声道拆出，这是偏{side}的一把。两把弹的不同的小节用{side}侧的转录："
+                             f"{_ranges(result['two_player_bars'])}。只有一把（或两把相同）、且这一侧较响的小节，"
+                             f"用整条音轨的转录：{_ranges(single)}")
         lines.append(f"- 已去除的整体时间偏移：{part['offset_seconds'] * params['milliseconds_per_second']:.0f} 毫秒；重复组：{part['repeat_groups']} 个")
         if part["unplayable"]:
             lines.append("- 无法演奏的音（通常是转录错误）：" + "、".join(

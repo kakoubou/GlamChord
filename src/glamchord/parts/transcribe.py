@@ -17,10 +17,14 @@ def part_dir(song: Song, instrument: str) -> Path:
 
 
 def transcribe(song: Song, instrument: str) -> str:
+    return transcribe_to(song, instrument, part_dir(song, instrument))
+
+
+def transcribe_to(song: Song, instrument: str, out: Path) -> str:
+    """Run the part's tool on the part's stem and write `out`/raw_notes.json."""
     params = song.cfg["parts"][instrument]
     tool = params["tool"]
     stem = song.dir / song.cfg["separate"]["stems_dir"] / f"{params['stem']}.wav"
-    out = part_dir(song, instrument)
     tool_output = out / "tool_output"
     tool_output.mkdir(parents=True, exist_ok=True)
     runners = {"basic-pitch": _basic_pitch, "pyin": _pyin, "transkun": _transkun, "adtof": _adtof,
