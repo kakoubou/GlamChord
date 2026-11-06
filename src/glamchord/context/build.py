@@ -279,9 +279,9 @@ def build_context(*, mix_path: Path, stems_dir: Path, lab_path: Path, beats_raw:
     marks, stability = tempo_marks(bars, divisions, params["tempo"])
     tuning_cents = float(librosa.estimate_tuning(y=y, sr=sr)) * CENTS_PER_SEMITONE
     if abs(tuning_cents) > params["tuning"]["warn_cents"]:
-        warnings.append(f"Mix tuning is {tuning_cents:.0f} cents from A440; pitch is not corrected in v1")
+        warnings.append(f"混音的音准偏离 A440 {tuning_cents:.0f} 音分，v1 不校正音高")
     if params["meter"]["duple_warning"] and any(b["time"]["beats"] == params["meter"]["duple_warning_beats"] for b in bars):
-        warnings.append("Two 2/4 bars and one 4/4 bar are hard to tell apart from audio; check these bar lines")
+        warnings.append("两个 2/4 小节和一个 4/4 小节很难只凭音频区分，请核对这些小节线")
     return {
         "duration": round(duration, TIME_DECIMALS),
         "first_sound_t": _round(first_sound),
@@ -323,7 +323,7 @@ def _apply_key_overrides(changes: list[dict], overrides: list[dict], bars: list[
         result = [c for c in result if c["bar_index"] != index]
         if entry["fifths"] != "none" and entry["fifths"] is not None:
             result.append({"bar_index": index, "fifths": int(entry["fifths"]), "confidence": 1.0,
-                           "reasons": ["manual override"], "source": "override"})
+                           "reasons": ["人工指定"], "source": "override"})
     return sorted(result, key=lambda c: c["bar_index"])
 
 

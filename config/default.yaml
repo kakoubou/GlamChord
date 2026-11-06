@@ -137,7 +137,7 @@ context:
       margin: 1.3
       min_beat_share: 0.6
     evidence:
-      stems: {drums: kick, bass: bass}
+      stems: {drums: 底鼓, bass: 贝斯}
       sample_rate: 22050
       hop_length: 512
       n_mels: 32
@@ -472,7 +472,13 @@ report:
   milliseconds_per_second: 1000.0
   melody_part: vocals
   percussion_parts: [drums]
-  drop_reasons: [range, short, merged, ghost, redetected, weak]
+  # Chinese labels for the report; keys are the program's own names.
+  drop_reasons: {range: 超出音域, short: 过短, merged: 合并重复, ghost: 谐波重影, redetected: 余音, weak: 过弱}
+  labels:
+    stems: {vocals: 人声, drums: 鼓, bass: 贝斯, guitar: 吉他, piano: 钢琴, other: 其他}
+    confidence: {high: 高, low: 低, inferred: 推断补出}
+    modes: {major: 大调, minor: 小调}
+    sources: {auto: 自动, override: 人工指定}
 
 evaluate:
   onset_tolerance: 0.05

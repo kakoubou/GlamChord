@@ -117,7 +117,7 @@ def _finished(song: Song) -> tuple[list[str], dict[str, str]]:
         if (song.dir / "parts" / name / "score_part.json").exists():
             done.append(name)
         else:
-            failed[name] = f"no score data; run: glamchord part {song.name} {name}"
+            failed[name] = f"没有谱面数据，请运行：glamchord part {song.name} {name}"
     return done, failed
 
 

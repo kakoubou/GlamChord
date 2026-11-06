@@ -61,8 +61,8 @@ class Evidence:
         found = []
         t = self.beats[index]
         if len(self.chord_changes) and np.min(np.abs(self.chord_changes - t)) <= self.params["chord_change_tolerance"]:
-            found.append("chord change")
-        found.extend(f"{name} accent" for name, flags in self.accent_flags.items() if flags[index])
+            found.append("换和弦")
+        found.extend(f"{name}重音" for name, flags in self.accent_flags.items() if flags[index])
         return found
 
 

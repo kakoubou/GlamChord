@@ -25,10 +25,10 @@ def regularize_beats(beats: np.ndarray, params: dict) -> tuple[np.ndarray, list[
             reference = kept[earlier] if len(kept) > 1 else kept[-1] - period
             expected = reference + period
             if abs(t - expected) < abs(kept[-1] - expected):
-                notes.append(f"Removed spurious beat at {kept[-1]:.2f}s")
+                notes.append(f"删除了 {kept[-1]:.2f} 秒处的多余拍点")
                 kept[-1] = t
             else:
-                notes.append(f"Removed spurious beat at {t:.2f}s")
+                notes.append(f"删除了 {t:.2f} 秒处的多余拍点")
             continue
         gap = t - kept[-1]
         if gap > params["max_interval_ratio"] * period:
@@ -36,7 +36,7 @@ def regularize_beats(beats: np.ndarray, params: dict) -> tuple[np.ndarray, list[
             start = kept[-1]
             for k in range(1, missing + 1):
                 kept.append(start + gap * k / (missing + 1))
-            notes.append(f"Filled {missing} missing beat(s) before {t:.2f}s")
+            notes.append(f"在 {t:.2f} 秒前补了 {missing} 个漏检的拍点")
         kept.append(t)
     return np.array(kept), notes
 

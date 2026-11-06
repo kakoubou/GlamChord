@@ -2566,6 +2566,7 @@
    "required": [
     "drop_reasons",
     "file",
+    "labels",
     "melody_part",
     "milliseconds_per_second",
     "min_notes_in_bar",
@@ -2599,9 +2600,102 @@
      }
     },
     "drop_reasons": {
-     "type": "array",
-     "items": {
-      "type": "string"
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ghost",
+      "merged",
+      "range",
+      "redetected",
+      "short",
+      "weak"
+     ],
+     "properties": {
+      "range": {
+       "type": "string"
+      },
+      "short": {
+       "type": "string"
+      },
+      "merged": {
+       "type": "string"
+      },
+      "ghost": {
+       "type": "string"
+      },
+      "redetected": {
+       "type": "string"
+      },
+      "weak": {
+       "type": "string"
+      }
+     }
+    },
+    "labels": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "confidence",
+      "modes",
+      "sources",
+      "stems"
+     ],
+     "properties": {
+      "stems": {
+       "type": "object"
+      },
+      "confidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "high",
+        "inferred",
+        "low"
+       ],
+       "properties": {
+        "high": {
+         "type": "string"
+        },
+        "low": {
+         "type": "string"
+        },
+        "inferred": {
+         "type": "string"
+        }
+       }
+      },
+      "modes": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "major",
+        "minor"
+       ],
+       "properties": {
+        "major": {
+         "type": "string"
+        },
+        "minor": {
+         "type": "string"
+        }
+       }
+      },
+      "sources": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "auto",
+        "override"
+       ],
+       "properties": {
+        "auto": {
+         "type": "string"
+        },
+        "override": {
+         "type": "string"
+        }
+       }
+      }
      }
     }
    }

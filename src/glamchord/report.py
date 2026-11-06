@@ -32,37 +32,51 @@ def bar_flags(quantized: list[dict], chords: list[dict], bars: list[dict], param
     return worst(low), worst(outside)
 
 
+def _accidentals(name: str) -> str:
+    """Note names in the report use the music signs: Ab is A♭, F# is F♯."""
+    return name[:1] + name[1:].replace("b", "♭").replace("#", "♯")
+
+
+def _bars(rows: list[tuple[int, float]]) -> str:
+    return "、".join(f"第 {b} 小节（{s * HUNDRED:.0f}%）" for b, s in rows)
+
+
 def write_report(song_dir: Path, *, song_name: str, instruments: list[str], failed: dict[str, str], cfg: dict) -> str:
+    """The report is written in Chinese; labels for program names come from cfg["report"]["labels"]."""
     context = read_json(song_dir / "context.json")
     selection = read_json(song_dir / "selection.json")
     chords_doc = read_json(song_dir / cfg["chords"]["file"])
     params = cfg["report"]
+    labels = params["labels"]
+    stem_label = lambda name: labels["stems"][name] if name in labels["stems"] else name
+    source_label = lambda name: labels["sources"][name] if name in labels["sources"] else name
     key = context["initial_key"]
-    lines = [f"# {song_name}: transcription report", "", "**This is a draft and needs human review.** "
-             "Fingering assumes the configured tuning. Claude cannot hear audio: judgements here come from numbers.", ""]
-    lines += ["## Whole song", "",
-              f"- Tempo: {context['tempo_stability']['median_bpm']} BPM (bar-to-bar std {context['tempo_stability']['bar_bpm_std']})",
-              f"- Initial key: {key['tonic']} {key['mode']} (signature {key['fifths']}, confidence {key['confidence']})",
-              f"- Tuning offset: {context['tuning_offset_cents']} cents", f"- Bars: {len(context['bars'])}",
-              f"- Chords refined with bass: {'yes' if chords_doc['refined'] else 'no'}"]
-    lines.append("- Meter changes: " + ("none" if not context["meter_changes"] else ""))
+    mode = labels["modes"][key["mode"]] if key["mode"] in labels["modes"] else key["mode"]
+    lines = [f"# {song_name}：转谱报告", "", "**这是草稿，需要人工校对。** "
+             "六线谱指法基于所设的调弦。Claude 听不到音频，这里的判断都来自数值。", ""]
+    lines += ["## 全曲", "",
+              f"- 速度：{context['tempo_stability']['median_bpm']} BPM（各小节的标准差 {context['tempo_stability']['bar_bpm_std']}）",
+              f"- 初始调：{_accidentals(key['tonic'])} {mode}（调号 {key['fifths']}，置信度 {key['confidence']}）",
+              f"- 音准偏差：{context['tuning_offset_cents']} 音分", f"- 小节数：{len(context['bars'])}",
+              f"- 和弦已用贝斯校正：{'是' if chords_doc['refined'] else '否'}"]
+    lines.append("- 变拍：" + ("无" if not context["meter_changes"] else ""))
     for change in context["meter_changes"]:
-        lines.append(f"  - Bar {change['bar']} ({change['start_t']:.2f}s): {change['time']['beats']}/{change['time']['beat_type']}, "
-                     f"confidence {change['confidence']}, {change['source']}, because: {'; '.join(change['reasons']) or 'bar-line fit only'}")
-    lines.append("- Key changes: " + ("none" if not context["key_changes"] else ""))
+        lines.append(f"  - 第 {change['bar']} 小节（{change['start_t']:.2f} 秒）：{change['time']['beats']}/{change['time']['beat_type']}，"
+                     f"置信度 {change['confidence']}，{source_label(change['source'])}，依据：{'；'.join(change['reasons']) or '只靠小节线拟合'}")
+    lines.append("- 转调：" + ("无" if not context["key_changes"] else ""))
     for change in context["key_changes"]:
-        lines.append(f"  - Bar {change['bar']} ({change['start_t']:.2f}s): {change['name']} (signature {change['fifths']}), "
-                     f"confidence {change['confidence']}, {change['source']}, because: {'; '.join(change['reasons'])}")
+        lines.append(f"  - 第 {change['bar']} 小节（{change['start_t']:.2f} 秒）：{change['name']}（调号 {change['fifths']}），"
+                     f"置信度 {change['confidence']}，{source_label(change['source'])}，依据：{'；'.join(change['reasons'])}")
     if context["warnings"]:
-        lines += ["", "### Warnings", ""] + [f"- {w}" for w in context["warnings"]]
+        lines += ["", "### 警告", ""] + [f"- {w}" for w in context["warnings"]]
     if "notes" in chords_doc and chords_doc["notes"]:
-        lines += ["", "### Chord refinement notes", ""] + [f"- {n}" for n in chords_doc["notes"]]
+        lines += ["", "### 和弦校正说明", ""] + [f"- {n}" for n in chords_doc["notes"]]
 
-    lines += ["", "## Stems", ""]
+    lines += ["", "## 分轨", ""]
     for stem, row in selection["stems"].items():
-        lines.append(f"- **{stem}**: {'kept' if row['valid'] else 'skipped'}. {row['reason']}")
+        lines.append(f"- **{stem_label(stem)}**（{stem}）：{'出谱' if row['valid'] else '跳过'}。{row['reason']}")
     if failed:
-        lines += ["", "## FAILED PARTS", ""] + [f"- **{inst}** failed and is missing from the full score: {why}" for inst, why in failed.items()]
+        lines += ["", "## 失败的音轨", ""] + [f"- **{stem_label(inst)}** 失败，总谱中缺少这件乐器：{why}" for inst, why in failed.items()]
 
     for inst in instruments:
         part_path = song_dir / "parts" / inst
@@ -70,35 +84,37 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
         quantized = read_json(part_path / "quantized.json")["notes"]
         stats = part["stats"]
         name = read_json(part_path / "score_part.json")["part_name"]
-        lines += ["", f"## {inst} ({name})", ""]
-        removed = ", ".join(f"{k} {stats[k]}" for k in params["drop_reasons"] if k in stats and stats[k])
-        lines.append(f"- Raw notes {stats['raw']}; removed: {removed or 'none'}; kept {stats['kept']}; inferred {stats['inferred']}")
+        lines += ["", f"## {stem_label(inst)}（谱上乐器：{name}）", ""]
+        reasons = params["drop_reasons"]
+        removed = "、".join(f"{reasons[k]} {stats[k]}" for k in reasons if k in stats and stats[k])
+        lines.append(f"- 原始音 {stats['raw']} 个；删除：{removed or '无'}；保留 {stats['kept']} 个；推断补出 {stats['inferred']} 个")
         is_percussion = inst in params["percussion_parts"]
         if is_percussion:
-            lines.append("- Confidence: not available. The drum tool gives every hit the same strength, so all hits are drawn black; "
-                         "black does not mean checked here. Listen for wrong drum types, especially toms and hi-hats.")
+            lines.append("- 置信度：无。鼓的转录工具给每一击相同的力度，所以全部画成黑色；这里的黑色不代表已经核对过。"
+                         "请重点听鼓的种类有没有分错，尤其是通鼓和踩镲。")
         else:
-            lines.append("- Confidence: " + ", ".join(f"{k} {v}" for k, v in sorted(part["confidence"].items())))
-        lines.append(f"- Timing offset removed: {part['offset_seconds'] * params['milliseconds_per_second']:.0f} ms; repeat groups: {part['repeat_groups']}")
+            confidence = labels["confidence"]
+            lines.append("- 置信度：" + "、".join(f"{confidence[k] if k in confidence else k} {v}" for k, v in sorted(part["confidence"].items())))
+        lines.append(f"- 已去除的整体时间偏移：{part['offset_seconds'] * params['milliseconds_per_second']:.0f} 毫秒；重复组：{part['repeat_groups']} 个")
         if part["unplayable"]:
-            lines.append("- Unplayable notes (usually a transcription error): " + ", ".join(
-                f"bar {u['bar']} tick {u['tick']} pitch {u['pitch']}" for u in part["unplayable"][:params["top_list"]]))
+            lines.append("- 无法演奏的音（通常是转录错误）：" + "、".join(
+                f"第 {u['bar']} 小节 tick {u['tick']} 音高 {u['pitch']}" for u in part["unplayable"][:params["top_list"]]))
         if part["template_missing"]:
-            lines.append(f"- Template notes not added for lack of evidence: {len(part['template_missing'])}")
+            lines.append(f"- 重复模板里有、但缺乏证据所以没补的音：{len(part['template_missing'])} 个")
         if part["below_range"] or part["above_range"]:
-            lines.append(f"- Outside the written range: {part['below_range']} below, {part['above_range']} above")
+            lines.append(f"- 超出记谱音域：低于 {part['below_range']} 个，高于 {part['above_range']} 个")
         if inst == params["melody_part"]:
             shift = part["octave_shift"]
-            outcome = ("raised one octave, so the synthesized audio sounds an octave above the singer" if shift
-                       else "not triggered, pitches are as sung")
-            lines.append(f"- This line is the vocal melody written for violin. Octave rule: {outcome}.")
+            outcome = ("已触发，整体升高一个八度，所以合成音比歌手高一个八度" if shift
+                       else "未触发，音高与演唱一致")
+            lines.append(f"- 这一行是用小提琴记谱的人声旋律。八度规则：{outcome}。")
         low, outside = bar_flags(quantized, chords_doc["chords"], context["bars"], params)
         if low and not is_percussion:
-            lines.append("- **Review first** (share not high-confidence): " + ", ".join(f"bar {b} ({s * HUNDRED:.0f}%)" for b, s in low))
+            lines.append("- **优先校对**（非高置信度音的比例）：" + _bars(low))
         if outside and not is_percussion:
-            lines.append("- Notes outside the chord (reported, not changed): " + ", ".join(f"bar {b} ({s * HUNDRED:.0f}%)" for b, s in outside))
-        lines.append(f"- Synthesized audio: `parts/{inst}/part.wav`")
-        lines.append(f"- Separated audio from the recording: `parts/{inst}/{cfg['notation']['stem_copy_file']}`")
-    lines += ["", "## Full score", "", "- Score: `score/full.mscz`", "- Synthesized audio: `score/full.wav`",
-              "- The full score is always rebuilt from the program's score data. Edits you make in `edited/` are not read in v1.", ""]
+            lines.append("- 不在和弦内的音的比例（只报告，不改音符）：" + _bars(outside))
+        lines.append(f"- 合成音：`parts/{inst}/part.wav`")
+        lines.append(f"- 录音分离出的原音轨：`parts/{inst}/{cfg['notation']['stem_copy_file']}`")
+    lines += ["", "## 总谱", "", "- 乐谱：`score/full.mscz`", "- 合成音：`score/full.wav`",
+              "- 总谱每次都从程序的谱面数据重新生成。v1 不读取你在 `edited/` 里做的修改。", ""]
     return "\n".join(lines)

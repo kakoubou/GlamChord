@@ -27,14 +27,14 @@ def decide(levels: dict[str, float], params: dict, forced: list[str] | None) -> 
         ratio = level / loudest if loudest > 0 else 0.0
         audible = ratio >= params["min_ratio"]
         if stem in params["never_auto"]:
-            valid, reason = False, f"{stem} mixes several instruments and is excluded by default"
+            valid, reason = False, f"{stem} 混合了多种乐器，默认不出谱"
         elif audible:
-            valid, reason = True, f"window RMS {level:.3f} is {ratio:.0%} of the loudest stem"
+            valid, reason = True, f"窗口 RMS {level:.3f}，是最响音轨的 {ratio:.0%}"
         else:
-            valid, reason = False, f"window RMS {level:.3f} is only {ratio:.0%} of the loudest stem"
+            valid, reason = False, f"窗口 RMS {level:.3f}，只有最响音轨的 {ratio:.0%}"
         if forced is not None:
             valid = stem in forced
-            reason = "requested with --instruments" if valid else "not requested with --instruments"
+            reason = "由 --instruments 指定" if valid else "--instruments 未指定"
         stems[stem] = {"max_window_rms": round(level, params["round_digits"]), "ratio": round(ratio, params["round_digits"]),
                        "valid": valid, "reason": reason}
     return {"stems": stems, "instruments": [s for s, row in stems.items() if row["valid"]], "forced": forced is not None}

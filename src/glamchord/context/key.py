@@ -122,7 +122,7 @@ def find_key_changes(bar_segments: list[list[dict]], bar_chroma: np.ndarray, sta
             bar += 1
             continue
         changes.append({"bar_index": start, "fifths": found, "confidence": params["auto_change_confidence"],
-                        "reasons": [f"{window}+ bars fit the new signature"], "source": "auto"})
+                        "reasons": [f"至少 {window} 小节符合新调号"], "source": "auto"})
         current = found
         bar = start + window
     return changes

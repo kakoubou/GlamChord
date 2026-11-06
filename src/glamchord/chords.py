@@ -211,5 +211,5 @@ def refine_with_bass(chords: list[dict], bass_notes: list[dict], context: dict, 
             chord["confidence"] = "high"
         else:
             bar_number = chord["bar"]
-            notes.append(f"Bar {bar_number}: bass pitch class {bass_pc} is not in chord {chord['root']}{chord['quality']}; left unchanged")
+            notes.append(f"第 {bar_number} 小节：贝斯音级 {bass_pc}（C=0）不在和弦 {chord['root']}{chord['quality']} 内，和弦未改")
     return refined, notes

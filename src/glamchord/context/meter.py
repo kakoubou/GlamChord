@@ -128,13 +128,13 @@ def check_changes(starts: list[int], evidence, params: dict, beats: np.ndarray,
         is_short = count <= params["single_bar_max_bars"] and 0 < index < len(runs) - 1
         if is_short and not (at_start and at_end):
             rejected.add((begin, size))
-            warnings.append(f"Rejected a {size}-beat bar at {beats[begin]:.2f}s as a beat-model error "
-                            f"(evidence start={at_start}, end={at_end})")
+            warnings.append(f"{beats[begin]:.2f} 秒处的 {size} 拍小节被判为节拍模型的误报，未采用"
+                            f"（起点证据 {at_start or '无'}，终点证据 {at_end or '无'}）")
             continue
         sources = max(evidence.source_count * len((begin, finish)), 1)
         changes.append({"start_beat": begin, "n_beats": size, "n_bars": count,
                         "confidence": round(min(1.0, (len(at_start) + len(at_end)) / sources), params["round_digits"]),
-                        "reasons": [f"start:{r}" for r in at_start] + [f"end:{r}" for r in at_end]})
+                        "reasons": [f"起点{r}" for r in at_start] + [f"终点{r}" for r in at_end]})
     return rejected, changes, warnings
 
 
@@ -174,7 +174,7 @@ def plan_free_segment(flags: np.ndarray, offset: int, evidence, beats: np.ndarra
             break
         banned |= rejected
     else:
-        result.warnings.append("Meter evidence checking did not settle; review bar lines here")
+        result.warnings.append("拍号证据核对没有收敛，请核对这里的小节线")
     for change in changes:
         change["start_beat"] += offset
     result.changes = changes
@@ -209,7 +209,7 @@ def plan_bars(beats: np.ndarray, downbeats: np.ndarray, overrides: list[dict], e
     for pos, entry in enumerate(ordered):
         begin = int(np.argmin(np.abs(beats - entry["start_t"])))
         if begin < cursor:
-            result.warnings.append(f"Override at {entry['start_t']}s overlaps the previous one; started at its end")
+            result.warnings.append(f"{entry['start_t']} 秒处的人工指定与上一条重叠，改从上一条结束处开始")
             begin = cursor
         free = plan_free_segment(flags[cursor:begin], cursor, evidence, beats, params, allow_pickup=cursor == 0)
         _absorb(result, free)
@@ -224,7 +224,7 @@ def plan_bars(beats: np.ndarray, downbeats: np.ndarray, overrides: list[dict], e
                                        time={"beats": entry["beats"], "beat_type": entry["beat_type"]},
                                        uniform=True, source="override"))
         result.changes.append({"start_beat": begin, "n_beats": pulses, "n_bars": count, "confidence": 1.0,
-                               "reasons": ["manual override"], "source": "override",
+                               "reasons": ["人工指定"], "source": "override",
                                "time": {"beats": entry["beats"], "beat_type": entry["beat_type"]}})
         cursor = round(begin + count * pulses)
         result.bars[-1].end = float(cursor)

@@ -62,7 +62,7 @@ def test_single_bar_change_without_evidence_is_rejected(cfg):
     idx = np.cumsum([0, *pattern])
     beats = _beats(int(idx[-1]) + 1)
     result, sizes = _plan_sizes(beats, beats[idx[:-1]], cfg)
-    assert 2 not in sizes and any("beat-model error" in w for w in result.warnings)
+    assert 2 not in sizes and any("节拍模型的误报" in w for w in result.warnings)
 
 
 def test_section_change_44_to_34(cfg):
