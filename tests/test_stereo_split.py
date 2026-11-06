@@ -77,3 +77,17 @@ def test_compose_gives_single_player_bars_to_the_louder_side(cfg):
     assert {n["pitch"] for n in first if 8 <= n["start_t"] < 12} == {40}
     assert {n["pitch"] for n in second if n["start_t"] >= 12} == {40}
     assert not [n for n in first if n["start_t"] >= 12]
+
+
+def test_split_stem_loses_only_its_score_files(tmp_path, cfg):
+    from types import SimpleNamespace
+    from glamchord.parts.runner import SCORE_OUTPUTS, remove_score_outputs
+    folder = tmp_path / "parts" / "guitar"
+    (folder / "split").mkdir(parents=True)
+    keep = ["raw_notes.json", "clean_notes.json", "quantized.json", "stem.wav", "split/split.json"]
+    for name in [*SCORE_OUTPUTS, *keep]:
+        (folder / name).write_text("x")
+    removed = remove_score_outputs(SimpleNamespace(dir=tmp_path, cfg=cfg), "guitar")
+    assert sorted(removed) == sorted(SCORE_OUTPUTS)
+    assert all((folder / name).exists() for name in keep)
+    assert not any((folder / name).exists() for name in SCORE_OUTPUTS)

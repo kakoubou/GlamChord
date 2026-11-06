@@ -17,6 +17,8 @@ from glamchord.song import Song
 from glamchord.tools import musescore_convert, silence_chord_symbols
 
 STEP_ORDER = ["transcribe", "clean", "quantize", "notate"]
+# What notate and render write for a part (removed when a split stem is scored as its derived parts).
+SCORE_OUTPUTS = ["score_part.json", "part.musicxml", "report.json", "part.mscz", "part.pdf", "part.wav"]
 
 
 def definition_of(song: Song, instrument: str) -> dict:
@@ -197,8 +199,26 @@ def run_part_analysis(song: Song, instrument: str, from_step: str | None) -> Non
         step_split(song, instrument, from_step)
         result = split_result(song, instrument)
         if result and result["split"]:
+            remove_score_outputs(song, instrument)
             for name in result["parts"]:
                 run_part_analysis(song, name, from_step)
+
+
+
+def remove_score_outputs(song: Song, instrument: str) -> list[str]:
+    """A split stem is scored as its derived parts; its own earlier score files would look like a third part.
+
+    Transcription, cleaning and the split itself stay: the derived parts are built from them.
+    """
+    removed = []
+    for name in SCORE_OUTPUTS:
+        path = part_dir(song, instrument) / name
+        if path.exists():
+            path.unlink()
+            removed.append(name)
+    if removed:
+        print(f"[clean] parts/{instrument}: removed {', '.join(removed)} (scored as split parts)", flush=True)
+    return removed
 
 
 def run_part_score(song: Song, instrument: str, from_step: str | None) -> None:
