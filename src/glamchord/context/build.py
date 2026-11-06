@@ -139,8 +139,11 @@ def build_bars(plans: list[metermod.BarPlan], beats: np.ndarray, first_sound: fl
         first_index = int(np.ceil(plan.start))
         pulse_rows = list(range(first_index, int(np.ceil(plan.end))))
         if position == 0:
-            sounded = [i for i in pulse_rows if beats[min(i, len(beats) - 1)] >= first_sound - tolerance]
-            if len(sounded) < len(pulse_rows) or plan.pickup:
+            # A pulse is heard when sound starts before the pulse ends, not only when it starts on the beat:
+            # a note just after an extrapolated beat belongs to that beat, not to the next one.
+            sounded = [i for i in pulse_rows if index_to_time(i + 1, beats) > first_sound + tolerance]
+            # A pickup plan that is heard from its first pulse is as long as a full bar, so it is a full bar.
+            if len(sounded) < len(pulse_rows) or (plan.pickup and len(sounded) < full_pulses):
                 count = max(len(sounded), 1)
                 offset = full_pulses - count
                 ticks = ticks_full * count // full_pulses if not plan.uniform else ticks_full
