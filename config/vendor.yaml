@@ -23,27 +23,25 @@ clones:
     patch: null
     verify_files: [pyproject.toml]
     optional: true
-  # Experimental separator. The code is MIT; the weights declare no license: personal use only.
+  # Default separator. The code is MIT; the weights declare no license: personal use only.
   bs-roformer:
     remote: https://github.com/ZFTurbo/Music-Source-Separation-Training.git
     commit: "f0b5277"
     path: vendor/msst
     patch: null
     verify_files: [models/bs_roformer/bs_roformer.py]
-    optional: true
+    optional: false
 weights:
   bs-roformer-sw-checkpoint:
     url: https://huggingface.co/FractalSurfer/BS-RoFormer-SW-6stem/resolve/2b98254b19bdab07ce225d884ec4aa9dd8aafce1/BS-Rofo-SW-Fixed.ckpt
     sha256: 24e7d35ee9c64415673d3fd33e06a67cac2c103c5df6267ba1576459c775916e
     size: 699412152
     dest: vendor/bs-roformer-sw/BS-Rofo-SW-Fixed.ckpt
-    group: bs-roformer
   bs-roformer-sw-config:
     url: https://huggingface.co/FractalSurfer/BS-RoFormer-SW-6stem/resolve/2b98254b19bdab07ce225d884ec4aa9dd8aafce1/BS-Rofo-SW-Fixed.yaml
     sha256: f9fada9f94e5ba2d2e4600196299459294bc5f532b314c209cc156ac63e4329b
     size: 4613
     dest: vendor/bs-roformer-sw/BS-Rofo-SW-Fixed.yaml
-    group: bs-roformer
   htdemucs_6s:
     url: https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/5c90dfd2-34c22ccb.th
     sha256: 34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd
@@ -96,5 +94,5 @@ envs:
     python: "3.12"
     lock: envs/locks/bs-roformer.txt
     gpu_check: "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)"
-    optional: true
+    optional: false
 system_tools: [ffmpeg, ffprobe, git, uv, flatpak]
