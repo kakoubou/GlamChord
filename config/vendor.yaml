@@ -31,8 +31,9 @@ clones:
     patch: null
     verify_files: [models/bs_roformer/bs_roformer.py]
     optional: false
-  # Transcription model under test. The code is MIT; the weights are CC BY-NC 4.0 (non-commercial) and gated on
-  # Hugging Face: accept the license on the model page and log in (HF_TOKEN) before the first run.
+  # Default transcriber for every part. The code is MIT; the weights are CC BY-NC 4.0 (non-commercial) and gated on
+  # Hugging Face: accept the license on the model page and log in (HF_HOME=.cache/huggingface envs/muscriptor/bin/hf auth login)
+  # before the first run; setup cannot download them for you.
   # The weights download into HF_HOME (.cache/huggingface) on first use.
   muscriptor:
     remote: https://github.com/muscriptor/muscriptor.git
@@ -40,7 +41,7 @@ clones:
     path: vendor/muscriptor
     patch: null
     verify_files: [muscriptor/transcription_model.py]
-    optional: true
+    optional: false
 weights:
   bs-roformer-sw-checkpoint:
     url: https://huggingface.co/FractalSurfer/BS-RoFormer-SW-6stem/resolve/2b98254b19bdab07ce225d884ec4aa9dd8aafce1/BS-Rofo-SW-Fixed.ckpt
@@ -111,5 +112,5 @@ envs:
     lock: envs/locks/muscriptor.txt
     editable: vendor/muscriptor
     gpu_check: "import torch; raise SystemExit(0 if torch.cuda.is_available() else 1)"
-    optional: true
+    optional: false
 system_tools: [ffmpeg, ffprobe, git, uv, flatpak]

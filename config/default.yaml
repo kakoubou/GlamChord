@@ -197,7 +197,7 @@ parts:
   guitar:
     stem: guitar
     display_instrument: guitar
-    tool: muscriptor      # MuScriptor_test branch; main uses basic-pitch
+    tool: muscriptor      # earlier default: basic-pitch
     tool_params:
       version: muscriptor 0.4.0 (8a1ef88) medium
       model: medium
@@ -219,7 +219,7 @@ parts:
   bass:
     stem: bass
     display_instrument: bass
-    tool: muscriptor      # MuScriptor_test branch; main uses pyin
+    tool: muscriptor      # earlier default: pyin
     tool_params:
       version: muscriptor 0.4.0 (8a1ef88) medium
       model: medium
@@ -241,7 +241,7 @@ parts:
   piano:
     stem: piano
     display_instrument: piano
-    tool: muscriptor      # MuScriptor_test branch; main uses basic-pitch
+    tool: muscriptor      # earlier default: basic-pitch
     tool_params:
       version: muscriptor 0.4.0 (8a1ef88) medium
       model: medium
@@ -269,7 +269,7 @@ parts:
   vocals:
     stem: vocals
     display_instrument: violin
-    tool: muscriptor      # MuScriptor_test branch; main uses pyin
+    tool: muscriptor      # earlier default: pyin
     tool_params:
       version: muscriptor 0.4.0 (8a1ef88) medium
       model: medium
@@ -291,7 +291,7 @@ parts:
   drums:
     stem: drums
     display_instrument: drums
-    tool: muscriptor      # MuScriptor_test branch; main uses adtof
+    tool: muscriptor      # earlier default: adtof
     tool_params:
       version: muscriptor 0.4.0 (8a1ef88) medium
       model: medium
@@ -345,7 +345,7 @@ clean:
     inferred_length_ticks: 6
     round_digits: 3
     evidence:
-      enabled: false        # MuScriptor_test: the Basic Pitch activations do not exist
+      enabled: false        # only Basic Pitch writes these activations; MuScriptor does not
       file: model_output.npz
       array: note
       frames_per_second: 86.13
