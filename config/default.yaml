@@ -81,6 +81,17 @@ context:
       median_window: 9
       min_interval_ratio: 0.6
       max_interval_ratio: 1.6
+    level:                 # stretches tracked at a subdivision of the main beat are thinned back to it
+      enabled: true
+      median_window: 9
+      ratios: [2, 3, 4, 1.5]   # main beat length / local beat length that counts as a level error
+      ratio_tolerance: 0.12
+      max_denominator: 2
+      member_max_ratio: 0.85   # an interval this close to the main beat is never part of a dense stretch
+      min_run_beats: 8
+      downbeat_tolerance: 0.07
+      span_margin: 0.1
+      neighbor_downbeats: 4    # bar length for the redrawn downbeats comes from this many neighbouring bars
   fallback_grid:
     enabled: false
     sample_rate: 22050

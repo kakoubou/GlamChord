@@ -12,6 +12,7 @@ from glamchord.constants import (
 )
 from glamchord.chords import parse_lab, parse_label
 from glamchord.context import evidence as ev
+from glamchord.context.beat_level import normalize_level, redraw_downbeats
 from glamchord.context.beats import regularize_beats
 from glamchord.context import key as keymod
 from glamchord.context import meter as metermod
@@ -231,11 +232,19 @@ def build_context(*, mix_path: Path, stems_dir: Path, lab_path: Path, beats_raw:
     first_sound, last_sound = sound_range(y, sr, params["first_sound"])
     regular, beat_notes = regularize_beats(np.array(beats_raw["beats"]), params["beats"]["regularize"])
     warnings += beat_notes
+    # Stretches tracked at a subdivision go back to the main beat; the joins are regularized again.
+    level_params = params["beats"]["level"]
+    regular, level_spans, level_notes = normalize_level(regular, np.array(beats_raw["downbeats"]), level_params)
+    warnings += level_notes
+    if level_spans:
+        regular, join_notes = regularize_beats(regular, params["beats"]["regularize"])
+        warnings += join_notes
     # Bars end with the sound, not with trailing silence or the tail of a fading note.
     sounding_end = min(duration, last_sound)
     regular = regular[regular < sounding_end]
     beats = extend_beats(regular, first_sound, sounding_end, params["bars"])
-    downbeats_all = np.array(beats_raw["downbeats"])
+    downbeats_all, downbeat_notes = redraw_downbeats(beats, np.array(beats_raw["downbeats"]), level_spans, level_params)
+    warnings += downbeat_notes
     downbeats_all = downbeats_all[downbeats_all < sounding_end]
     downbeats = downbeats_all
 

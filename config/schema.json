@@ -314,6 +314,7 @@
       "checkpoint",
       "dbn",
       "device",
+      "level",
       "min_beats",
       "raw_file",
       "regularize"
@@ -351,6 +352,54 @@
         },
         "max_interval_ratio": {
          "type": "number"
+        }
+       }
+      },
+      "level": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "downbeat_tolerance",
+        "enabled",
+        "max_denominator",
+        "median_window",
+        "member_max_ratio",
+        "min_run_beats",
+        "neighbor_downbeats",
+        "ratio_tolerance",
+        "ratios",
+        "span_margin"
+       ],
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "median_window": {
+         "type": "integer"
+        },
+        "ratios": {
+         "type": "array"
+        },
+        "ratio_tolerance": {
+         "type": "number"
+        },
+        "max_denominator": {
+         "type": "integer"
+        },
+        "member_max_ratio": {
+         "type": "number"
+        },
+        "min_run_beats": {
+         "type": "integer"
+        },
+        "downbeat_tolerance": {
+         "type": "number"
+        },
+        "span_margin": {
+         "type": "number"
+        },
+        "neighbor_downbeats": {
+         "type": "integer"
         }
        }
       }
