@@ -40,6 +40,7 @@ def _basic_pitch(song: Song, instrument: str, stem: Path, tool_output: Path, par
     run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step=f"parts.{instrument}.transcribe",
                 env_name="basic-pitch", adapter="basic_pitch_transcribe.py",
                 params={"input": str(stem), "output": str(output), "tool_output": str(tool_output),
+                        "device": params["device"], "model_file": params["model_file"],
                         "onset_threshold": params["onset_threshold"], "frame_threshold": params["frame_threshold"],
                         "minimum_note_length": params["minimum_note_length"],
                         "minimum_frequency": params["minimum_frequency"], "maximum_frequency": params["maximum_frequency"]})
