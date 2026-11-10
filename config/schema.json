@@ -1094,7 +1094,7 @@
       "show_chords",
       "stem",
       "tool",
-      "tool_params",
+      "tool_options",
       "tuning",
       "tunings"
      ],
@@ -1108,42 +1108,93 @@
       "tool": {
        "type": "string"
       },
-      "tool_params": {
+      "tool_options": {
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "amp",
-        "beam_size",
-        "device",
-        "instruments",
-        "model",
-        "pitch_map",
-        "version"
+        "basic-pitch",
+        "muscriptor"
        ],
        "properties": {
-        "version": {
-         "type": "string"
-        },
-        "model": {
-         "type": "string"
-        },
-        "device": {
-         "type": "string",
-         "pattern": "^cuda(:[0-9]+)?$"
-        },
-        "instruments": {
-         "type": "array",
-         "items": {
-          "type": "string"
+        "muscriptor": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "amp",
+          "beam_size",
+          "device",
+          "instruments",
+          "model",
+          "pitch_map",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "model": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "instruments": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "beam_size": {
+           "type": "integer"
+          },
+          "amp": {
+           "type": "number"
+          },
+          "pitch_map": {}
          }
         },
-        "beam_size": {
-         "type": "integer"
-        },
-        "amp": {
-         "type": "number"
-        },
-        "pitch_map": {}
+        "basic-pitch": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "device",
+          "frame_threshold",
+          "maximum_frequency",
+          "minimum_frequency",
+          "minimum_note_length",
+          "model_file",
+          "onset_threshold",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "model_file": {
+           "type": "string"
+          },
+          "onset_threshold": {
+           "type": "number"
+          },
+          "frame_threshold": {
+           "type": "number"
+          },
+          "minimum_note_length": {
+           "type": "number"
+          },
+          "minimum_frequency": {
+           "type": "number"
+          },
+          "maximum_frequency": {
+           "type": "number"
+          }
+         }
+        }
        }
       },
       "layout": {
@@ -1189,7 +1240,7 @@
       "show_chords",
       "stem",
       "tool",
-      "tool_params",
+      "tool_options",
       "tuning",
       "tunings"
      ],
@@ -1203,42 +1254,100 @@
       "tool": {
        "type": "string"
       },
-      "tool_params": {
+      "tool_options": {
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "amp",
-        "beam_size",
-        "device",
-        "instruments",
-        "model",
-        "pitch_map",
-        "version"
+        "muscriptor",
+        "pyin"
        ],
        "properties": {
-        "version": {
-         "type": "string"
-        },
-        "model": {
-         "type": "string"
-        },
-        "device": {
-         "type": "string",
-         "pattern": "^cuda(:[0-9]+)?$"
-        },
-        "instruments": {
-         "type": "array",
-         "items": {
-          "type": "string"
+        "muscriptor": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "amp",
+          "beam_size",
+          "device",
+          "instruments",
+          "model",
+          "pitch_map",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "model": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "instruments": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "beam_size": {
+           "type": "integer"
+          },
+          "amp": {
+           "type": "number"
+          },
+          "pitch_map": {}
          }
         },
-        "beam_size": {
-         "type": "integer"
-        },
-        "amp": {
-         "type": "number"
-        },
-        "pitch_map": {}
+        "pyin": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "fmax",
+          "fmin",
+          "frame_length",
+          "hop_length",
+          "max_gap_seconds",
+          "median_seconds",
+          "min_note_seconds",
+          "round_digits",
+          "sample_rate",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "sample_rate": {
+           "type": "integer"
+          },
+          "fmin": {
+           "type": "number"
+          },
+          "fmax": {
+           "type": "number"
+          },
+          "frame_length": {
+           "type": "integer"
+          },
+          "hop_length": {
+           "type": "integer"
+          },
+          "median_seconds": {
+           "type": "number"
+          },
+          "max_gap_seconds": {
+           "type": "number"
+          },
+          "min_note_seconds": {
+           "type": "number"
+          },
+          "round_digits": {
+           "type": "integer"
+          }
+         }
+        }
        }
       },
       "layout": {
@@ -1284,7 +1393,7 @@
       "show_chords",
       "stem",
       "tool",
-      "tool_params",
+      "tool_options",
       "tuning",
       "tunings"
      ],
@@ -1298,42 +1407,115 @@
       "tool": {
        "type": "string"
       },
-      "tool_params": {
+      "tool_options": {
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "amp",
-        "beam_size",
-        "device",
-        "instruments",
-        "model",
-        "pitch_map",
-        "version"
+        "basic-pitch",
+        "muscriptor",
+        "transkun"
        ],
        "properties": {
-        "version": {
-         "type": "string"
-        },
-        "model": {
-         "type": "string"
-        },
-        "device": {
-         "type": "string",
-         "pattern": "^cuda(:[0-9]+)?$"
-        },
-        "instruments": {
-         "type": "array",
-         "items": {
-          "type": "string"
+        "muscriptor": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "amp",
+          "beam_size",
+          "device",
+          "instruments",
+          "model",
+          "pitch_map",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "model": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "instruments": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "beam_size": {
+           "type": "integer"
+          },
+          "amp": {
+           "type": "number"
+          },
+          "pitch_map": {}
          }
         },
-        "beam_size": {
-         "type": "integer"
+        "basic-pitch": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "device",
+          "frame_threshold",
+          "maximum_frequency",
+          "minimum_frequency",
+          "minimum_note_length",
+          "model_file",
+          "onset_threshold",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "model_file": {
+           "type": "string"
+          },
+          "onset_threshold": {
+           "type": "number"
+          },
+          "frame_threshold": {
+           "type": "number"
+          },
+          "minimum_note_length": {
+           "type": "number"
+          },
+          "minimum_frequency": {
+           "type": "number"
+          },
+          "maximum_frequency": {
+           "type": "number"
+          }
+         }
         },
-        "amp": {
-         "type": "number"
-        },
-        "pitch_map": {}
+        "transkun": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "device",
+          "velocity_max",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "velocity_max": {
+           "type": "number"
+          }
+         }
+        }
        }
       },
       "layout": {
@@ -1410,7 +1592,7 @@
       "show_chords",
       "stem",
       "tool",
-      "tool_params",
+      "tool_options",
       "tuning",
       "tunings"
      ],
@@ -1424,42 +1606,100 @@
       "tool": {
        "type": "string"
       },
-      "tool_params": {
+      "tool_options": {
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "amp",
-        "beam_size",
-        "device",
-        "instruments",
-        "model",
-        "pitch_map",
-        "version"
+        "muscriptor",
+        "pyin"
        ],
        "properties": {
-        "version": {
-         "type": "string"
-        },
-        "model": {
-         "type": "string"
-        },
-        "device": {
-         "type": "string",
-         "pattern": "^cuda(:[0-9]+)?$"
-        },
-        "instruments": {
-         "type": "array",
-         "items": {
-          "type": "string"
+        "muscriptor": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "amp",
+          "beam_size",
+          "device",
+          "instruments",
+          "model",
+          "pitch_map",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "model": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "instruments": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "beam_size": {
+           "type": "integer"
+          },
+          "amp": {
+           "type": "number"
+          },
+          "pitch_map": {}
          }
         },
-        "beam_size": {
-         "type": "integer"
-        },
-        "amp": {
-         "type": "number"
-        },
-        "pitch_map": {}
+        "pyin": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "fmax",
+          "fmin",
+          "frame_length",
+          "hop_length",
+          "max_gap_seconds",
+          "median_seconds",
+          "min_note_seconds",
+          "round_digits",
+          "sample_rate",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "sample_rate": {
+           "type": "integer"
+          },
+          "fmin": {
+           "type": "number"
+          },
+          "fmax": {
+           "type": "number"
+          },
+          "frame_length": {
+           "type": "integer"
+          },
+          "hop_length": {
+           "type": "integer"
+          },
+          "median_seconds": {
+           "type": "number"
+          },
+          "max_gap_seconds": {
+           "type": "number"
+          },
+          "min_note_seconds": {
+           "type": "number"
+          },
+          "round_digits": {
+           "type": "integer"
+          }
+         }
+        }
        }
       },
       "layout": {
@@ -1505,7 +1745,7 @@
       "show_chords",
       "stem",
       "tool",
-      "tool_params",
+      "tool_options",
       "tuning",
       "tunings"
      ],
@@ -1519,43 +1759,73 @@
       "tool": {
        "type": "string"
       },
-      "tool_params": {
+      "tool_options": {
        "type": "object",
        "additionalProperties": false,
        "required": [
-        "amp",
-        "beam_size",
-        "device",
-        "instruments",
-        "model",
-        "pitch_map",
-        "version"
+        "adtof",
+        "muscriptor"
        ],
        "properties": {
-        "version": {
-         "type": "string"
-        },
-        "model": {
-         "type": "string"
-        },
-        "device": {
-         "type": "string",
-         "pattern": "^cuda(:[0-9]+)?$"
-        },
-        "instruments": {
-         "type": "array",
-         "items": {
-          "type": "string"
+        "muscriptor": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "amp",
+          "beam_size",
+          "device",
+          "instruments",
+          "model",
+          "pitch_map",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "model": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "instruments": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "beam_size": {
+           "type": "integer"
+          },
+          "amp": {
+           "type": "number"
+          },
+          "pitch_map": {
+           "type": "object"
+          }
          }
         },
-        "beam_size": {
-         "type": "integer"
-        },
-        "amp": {
-         "type": "number"
-        },
-        "pitch_map": {
-         "type": "object"
+        "adtof": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "note_seconds",
+          "velocity_max",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "velocity_max": {
+           "type": "number"
+          },
+          "note_seconds": {
+           "type": "number"
+          }
+         }
         }
        }
       },

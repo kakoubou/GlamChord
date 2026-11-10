@@ -62,7 +62,21 @@ def load_config(root: Path, song_config: Path | None, cli_overrides: dict) -> di
         merged = deep_merge(merged, _read_yaml(song_config) or {})
     merged = deep_merge(merged, cli_overrides)
     validate(merged, json.loads((root / "config/schema.json").read_text()))
-    return expand_split_parts(merged)
+    return expand_split_parts(select_tool_params(merged))
+
+
+def select_tool_params(cfg: dict) -> dict:
+    """Each part lists parameters for every tool it can use (`tool_options`); `tool` picks one.
+
+    The picked set becomes `tool_params`, which is what the steps read. A song config switches tools with
+    `parts.<part>.tool` and tunes a tool with `parts.<part>.tool_options.<tool>.<key>`.
+    """
+    for name, part in cfg["parts"].items():
+        if part["tool"] not in part["tool_options"]:
+            raise ConfigError(f"parts.{name}.tool: {part['tool']!r} is not one of its tool_options "
+                              f"({', '.join(part['tool_options'])})")
+        part["tool_params"] = copy.deepcopy(part["tool_options"][part["tool"]])
+    return cfg
 
 
 def expand_split_parts(cfg: dict) -> dict:

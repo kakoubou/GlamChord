@@ -69,3 +69,38 @@ def test_schema_is_in_sync(root):
     current = _schema(root)
     current.pop("$schema")
     assert module.infer(data) == current
+
+
+def _song(tmp_path, data):
+    path = tmp_path / "config.yaml"
+    path.write_text(yaml.safe_dump(data))
+    return path
+
+
+def test_tool_params_follow_selected_tool(cfg):
+    for part in cfg["parts"].values():
+        assert part["tool_params"] == part["tool_options"][part["tool"]]
+
+
+def test_every_listed_tool_can_be_selected(root, tmp_path):
+    defaults = load_config(root, None, {})
+    for name, part in defaults["parts"].items():
+        if "split_from" in part:
+            continue
+        for tool in part["tool_options"]:
+            cfg = load_config(root, _song(tmp_path, {"parts": {name: {"tool": tool}}}), {})
+            assert cfg["parts"][name]["tool"] == tool
+            assert cfg["parts"][name]["tool_params"] == part["tool_options"][tool]
+
+
+def test_switch_and_tune_a_tool(root, tmp_path):
+    song = {"parts": {"guitar": {"tool": "basic-pitch", "tool_options": {"basic-pitch": {"onset_threshold": 0.6}}}}}
+    cfg = load_config(root, _song(tmp_path, song), {})
+    assert cfg["parts"]["guitar"]["tool_params"]["onset_threshold"] == 0.6
+    for name in cfg["stereo_split"]["guitar"]["parts"]:  # split parts follow their source part
+        assert cfg["parts"][name]["tool_params"] == cfg["parts"]["guitar"]["tool_params"]
+
+
+def test_tool_without_options_rejected(root, tmp_path):
+    with pytest.raises(ConfigError, match="tool_options"):
+        load_config(root, _song(tmp_path, {"parts": {"bass": {"tool": "adtof"}}}), {})
