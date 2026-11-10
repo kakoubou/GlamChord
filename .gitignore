@@ -56,6 +56,6 @@ envs/*/
 .claude/
 
 # Personal notes
-memo.md
+memo/
 docs/spec.md
 CLAUDE.md
