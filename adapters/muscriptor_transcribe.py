@@ -13,9 +13,8 @@ from muscriptor.transcription_model import TranscriptionModel
 
 params = json.loads(Path(sys.argv[1]).read_text())
 device = params["device"]
-if device.startswith("cuda") and not torch.cuda.is_available():
-    print("WARNING: GPU unavailable, falling back to CPU", file=sys.stderr)
-    device = "cpu"
+if not device.startswith("cuda") or not torch.cuda.is_available():
+    sys.exit(f"ERROR: GPU unavailable (device {device!r}); AI models are not run on the CPU")
 model = TranscriptionModel.load_model(weights_path=params["model"], device=device)
 pitch_map = params["pitch_map"]
 notes = []

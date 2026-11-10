@@ -13,9 +13,8 @@ from models.bs_roformer.bs_roformer import BSRoformer
 
 torch.manual_seed(params["seed"])
 device = params["device"]
-if device.startswith("cuda") and not torch.cuda.is_available():
-    print("WARNING: GPU unavailable, falling back to CPU", file=sys.stderr)
-    device = "cpu"
+if not device.startswith("cuda") or not torch.cuda.is_available():
+    sys.exit(f"ERROR: GPU unavailable (device {device!r}); AI models are not run on the CPU")
 
 settings = dict(params["model"])
 settings = {key: tuple(value) if isinstance(value, list) else value for key, value in settings.items()}

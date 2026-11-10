@@ -12,7 +12,7 @@ from glamchord.jsonio import read_json
 from glamchord.manifest import Manifest, MissingInput
 from glamchord.parts.runner import STEP_ORDER, run_part_analysis, run_part_score
 from glamchord.song import Song
-from glamchord.tools import ToolFailed, ToolMissing
+from glamchord.tools import GpuUnavailable, ToolFailed, ToolMissing
 
 RUN_STEPS = ["prepare", "separate", "chords-raw", "context", "chords", "select", "parts", "chord-refine", "notate", "merge", "report"]
 SONG_STEPS = {"separate": pipeline.step_separate, "chords-raw": pipeline.step_chords_raw,
@@ -135,7 +135,7 @@ def _for_each_part(song: Song, instruments: list[str], failed: dict[str, str], a
             continue
         try:
             action(song, instrument, None)
-        except HANDLED as error:
+        except HANDLED as error:  # GpuUnavailable is not in HANDLED: it stops the whole run
             failed[instrument] = str(error)
             print(f"[failed] {instrument}: {error}", file=sys.stderr, flush=True)
 
@@ -241,6 +241,9 @@ def main(argv: list[str] | None = None) -> int:
     except ToolMissing as error:
         print(f"Missing tool: {error}", file=sys.stderr)
         return EXIT_TOOL_MISSING
+    except GpuUnavailable as error:
+        print(f"GPU unavailable: {error}", file=sys.stderr)
+        return EXIT_FAILED
     except HANDLED as error:
         print(f"Failed: {error}", file=sys.stderr)
         return EXIT_FAILED

@@ -7,6 +7,8 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+import yaml
+
 from glamchord.config import load_env_settings
 from glamchord.jsonio import atomic_write_text, write_json
 
@@ -17,6 +19,30 @@ class ToolMissing(Exception):
 
 class ToolFailed(Exception):
     """An external tool exited with an error."""
+
+
+class GpuUnavailable(Exception):
+    """An AI model would have to run without a GPU. Never caught by fallbacks: AI models run on GPU or not at all."""
+
+
+_gpu_ok: set[tuple[str, str]] = set()
+
+
+def require_gpu(root: Path, env_name: str, step: str) -> None:
+    """Raise GpuUnavailable unless the tool environment can use CUDA (check from config/vendor.yaml)."""
+    if (str(root), env_name) in _gpu_ok:
+        return
+    spec = yaml.safe_load((root / "config/vendor.yaml").read_text())["envs"][env_name]
+    if not spec["gpu_check"]:
+        raise GpuUnavailable(f"{step}: {env_name} cannot run on the GPU, and AI models are not run on the CPU")
+    python = root / spec["path"] / "bin/python"
+    if not python.exists():
+        raise ToolMissing(f"environment {env_name} is missing ({python}). Run: scripts/setup.sh {env_name}")
+    done = subprocess.run([str(python), "-c", spec["gpu_check"]], env=subprocess_env(root), capture_output=True, text=True)
+    if done.returncode != 0:
+        raise GpuUnavailable(f"{step}: CUDA is unavailable in environment {env_name}; AI models are not run on the CPU. "
+                             f"Check the driver with nvidia-smi and run: uv run glamchord doctor")
+    _gpu_ok.add((str(root), env_name))
 
 
 def subprocess_env(root: Path) -> dict[str, str]:
@@ -49,7 +75,8 @@ def env_python(root: Path, cfg: dict, env_name: str) -> Path:
 
 def run_adapter(*, root: Path, cfg: dict, song_dir: Path, step: str, env_name: str, adapter: str, params: dict,
                 cwd: Path | None = None) -> str:
-    """Adapters receive every parameter through one JSON file (spec 5.3)."""
+    """Adapters receive every parameter through one JSON file (spec 5.3). Every adapter runs an AI model: GPU only."""
+    require_gpu(root, env_name, step)
     params_path = song_dir / "logs" / f"{step}.params.json"
     write_json(params_path, params)
     cmd = [str(env_python(root, cfg, env_name)), str(root / "adapters" / adapter), str(params_path)]

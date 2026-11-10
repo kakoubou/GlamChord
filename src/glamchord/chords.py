@@ -14,7 +14,7 @@ from glamchord.pitch import (
     chord_pitch_classes, chord_tone_spellings, fifths_to_spelling, pitch_class_of, spell_root,
 )
 from glamchord.timemap import TimeMap
-from glamchord.tools import run_logged
+from glamchord.tools import require_gpu, run_logged
 
 _BTC_TO_QUALITY = {label: name for name, spec in CHORD_QUALITIES.items() for label in spec["btc"]}
 
@@ -28,6 +28,7 @@ def run_btc(*, root: Path, cfg: dict, song_dir: Path, audio: Path, output: Path)
         shutil.rmtree(path, ignore_errors=True)
         path.mkdir(parents=True)
     shutil.copy(audio, in_dir / audio.name)
+    require_gpu(root, "btc", "chords-raw")  # BTC itself would silently fall back to the CPU
     python = root / cfg["tools"]["env_python"]["btc"]
     run_logged([str(python), btc["entry"], "--audio_dir", str(in_dir.resolve()), "--save_dir", str(out_dir.resolve())],
                root=root, song_dir=song_dir, step="chords-raw", cwd=root / btc["path"])

@@ -23,6 +23,8 @@ def infer(value, key=""):
         schema = {"type": "number"}
     elif isinstance(value, str):
         schema = {"type": "string"}
+        if key == "device":  # AI models run on the GPU only
+            schema["pattern"] = "^cuda(:[0-9]+)?$"
     elif value is None:
         schema = {}
     elif isinstance(value, list):
