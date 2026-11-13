@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # Keys whose map keys are free-form. A null default accepts any type.
 FREE_FORM_MAPS = {"env_paths", "env_values", "env", "stems", "bar_prior_cost", "triple_map", "eighth_pulse_map", "mid_accent_map",
                   "instruments", "tunings", "meter_groups", "colors", "pitch_map"}
+# Per-part maps: a song config may add a part (e.g. the other stem) shaped like any existing one.
+EXTENSIBLE_MAPS = {"parts", "clean", "quantize"}
 
 
 def infer(value, key=""):
@@ -35,8 +37,16 @@ def infer(value, key=""):
         if key in FREE_FORM_MAPS:
             schema = {"type": "object"}
         else:
-            schema = {"type": "object", "additionalProperties": False, "required": sorted(value),
-                      "properties": {k: infer(v, k) for k, v in value.items()}}
+            properties = {k: infer(v, k) for k, v in value.items()}
+            extra = False
+            if key in EXTENSIBLE_MAPS:
+                shapes = []
+                for shape in properties.values():
+                    if shape not in shapes:
+                        shapes.append(shape)
+                extra = {"anyOf": shapes}
+            schema = {"type": "object", "additionalProperties": extra, "required": sorted(value),
+                      "properties": properties}
     else:
         raise TypeError(key)
     return schema

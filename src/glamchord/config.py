@@ -33,12 +33,19 @@ def load_env_settings(root: Path) -> dict[str, str]:
     return env
 
 
+# A song config may add a whole entry here (e.g. a part for the other stem); the schema checks its shape.
+ADDABLE_MAPS = {"parts", "clean", "quantize", "instruments"}
+
+
 def deep_merge(base: dict, override: dict, trail: str | None = None) -> dict:
-    """Overlay `override` on `base`. Keys unknown to `base` are errors unless under a free-form map."""
+    """Overlay `override` on `base`. Keys unknown to `base` are errors, except new entries in ADDABLE_MAPS."""
     merged = dict(base)
     for key, value in override.items():
         where = f"{trail}.{key}" if trail else key
         if key not in base:
+            if trail in ADDABLE_MAPS:
+                merged[key] = copy.deepcopy(value)
+                continue
             raise ConfigError(f"unknown configuration key: {where}")
         if isinstance(value, dict) and isinstance(base[key], dict):
             merged[key] = deep_merge(base[key], value, where)
