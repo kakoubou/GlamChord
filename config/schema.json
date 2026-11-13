@@ -20,7 +20,6 @@
   "score",
   "select",
   "separate",
-  "stereo_split",
   "tools"
  ],
  "properties": {
@@ -935,95 +934,6 @@
     },
     "round_digits": {
      "type": "integer"
-    }
-   }
-  },
-  "stereo_split": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "guitar"
-   ],
-   "properties": {
-    "guitar": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "enabled",
-      "hop_length",
-      "labels",
-      "match_tolerance",
-      "midi_channels",
-      "min_bar_notes",
-      "min_side_share",
-      "min_split_share",
-      "n_fft",
-      "pan_slope",
-      "part_name_suffixes",
-      "parts",
-      "shared_max",
-      "side_dominance_db",
-      "smooth_bars"
-     ],
-     "properties": {
-      "enabled": {
-       "type": "boolean"
-      },
-      "parts": {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
-      },
-      "labels": {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
-      },
-      "part_name_suffixes": {
-       "type": "array",
-       "items": {
-        "type": "string"
-       }
-      },
-      "midi_channels": {
-       "type": "array",
-       "items": {
-        "type": "integer"
-       }
-      },
-      "n_fft": {
-       "type": "integer"
-      },
-      "hop_length": {
-       "type": "integer"
-      },
-      "pan_slope": {
-       "type": "number"
-      },
-      "match_tolerance": {
-       "type": "number"
-      },
-      "shared_max": {
-       "type": "number"
-      },
-      "min_bar_notes": {
-       "type": "integer"
-      },
-      "smooth_bars": {
-       "type": "integer"
-      },
-      "min_split_share": {
-       "type": "number"
-      },
-      "min_side_share": {
-       "type": "number"
-      },
-      "side_dominance_db": {
-       "type": "number"
-      }
-     }
     }
    }
   },

@@ -10,7 +10,6 @@ from glamchord.clean import ActivationEvidence, clean_notes
 from glamchord.jsonio import atomic_write_text, read_json, write_json
 from glamchord.musicxml import write_score
 from glamchord.notation.score import ScoreContext, apply_score
-from glamchord.parts.stereo_split import run_split, split_result
 from glamchord.parts.transcribe import part_dir, transcribe
 from glamchord.quantize import quantize_notes
 from glamchord.song import Song
@@ -175,30 +174,11 @@ def render_outputs(song: Song, source, targets: list, step: str) -> None:
         musescore_convert(root=song.root, cfg=song.cfg, song_dir=song.dir, step=step, source=mscz, target=target)
 
 
-def step_split(song: Song, instrument: str, from_step: str | None) -> None:
-    """Stereo split of a stem shared by two players; the derived parts get their raw notes here."""
-    params = song.cfg["parts"][instrument]
-    stem = f"{song.cfg['separate']['stems_dir']}/{params['stem']}.wav"
-    song.manifest.run(f"parts.{instrument}.split", inputs=[stem, f"parts/{instrument}/raw_notes.json", "context.json"],
-                      outputs=[f"parts/{instrument}/split/split.json"], cfg=song.cfg,
-                      sections=[f"stereo_split.{instrument}", f"parts.{instrument}.tool", f"parts.{instrument}.tool_params"],
-                      force=_forced(song, "transcribe", from_step), action=lambda: str(run_split(song, instrument)))
-
-
 def run_part_analysis(song: Song, instrument: str, from_step: str | None) -> None:
-    """Derived parts of a stereo split get their raw notes from the split, not from their own transcription."""
     step_stem_copy(song, instrument)
-    if "split_from" not in song.cfg["parts"][instrument]:
-        step_transcribe(song, instrument, from_step)
+    step_transcribe(song, instrument, from_step)
     step_clean(song, instrument, from_step)
     step_quantize(song, instrument, from_step)
-    splits = song.cfg["stereo_split"]
-    if instrument in splits and splits[instrument]["enabled"]:
-        step_split(song, instrument, from_step)
-        result = split_result(song, instrument)
-        if result and result["split"]:
-            for name in result["parts"]:
-                run_part_analysis(song, name, from_step)
 
 
 def run_part_score(song: Song, instrument: str, from_step: str | None) -> None:

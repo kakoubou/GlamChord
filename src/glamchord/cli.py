@@ -106,21 +106,14 @@ def _instrument_list(text: str | None, cfg: dict) -> list[str] | None:
 
 
 def _selected(song: Song) -> list[str]:
-    """Selected stems; a stem split into two players is still listed once (its analysis does the split)."""
     chosen = read_json(song.dir / "selection.json")["instruments"]
     return [name for name in chosen if name in song.cfg["parts"]]
-
-
-def _scored(song: Song) -> list[str]:
-    """The parts that get a score: split stems are replaced by their derived parts."""
-    from glamchord.parts.stereo_split import expand
-    return expand(song, _selected(song))
 
 
 def _finished(song: Song) -> tuple[list[str], dict[str, str]]:
     """Selected instruments that have a score, and the rest with the reason they are missing."""
     done, failed = [], {}
-    for name in _scored(song):
+    for name in _selected(song):
         if (song.dir / "parts" / name / "score_part.json").exists():
             done.append(name)
         else:
@@ -146,7 +139,7 @@ def cmd_run(args, root: Path) -> int:
     failed: dict[str, str] = {}
 
     def working() -> list[str]:
-        return [name for name in _scored(song) if name not in failed]
+        return [name for name in _selected(song) if name not in failed]
 
     steps = {
         "prepare": lambda: pipeline.step_prepare(song, args.input),
@@ -157,7 +150,7 @@ def cmd_run(args, root: Path) -> int:
         "select": lambda: pipeline.step_select(song, forced),
         "parts": lambda: _for_each_part(song, _selected(song), failed, run_part_analysis),
         "chord-refine": lambda: pipeline.step_chord_refine(song),
-        "notate": lambda: _for_each_part(song, _scored(song), failed, run_part_score),
+        "notate": lambda: _for_each_part(song, _selected(song), failed, run_part_score),
         "merge": lambda: pipeline.step_merge(song, working()) if working() else None,
         "report": lambda: pipeline.step_report(song, working(), failed),
     }

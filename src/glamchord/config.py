@@ -62,7 +62,7 @@ def load_config(root: Path, song_config: Path | None, cli_overrides: dict) -> di
         merged = deep_merge(merged, _read_yaml(song_config) or {})
     merged = deep_merge(merged, cli_overrides)
     validate(merged, json.loads((root / "config/schema.json").read_text()))
-    return expand_split_parts(select_tool_params(merged))
+    return select_tool_params(merged)
 
 
 def select_tool_params(cfg: dict) -> dict:
@@ -76,29 +76,6 @@ def select_tool_params(cfg: dict) -> dict:
             raise ConfigError(f"parts.{name}.tool: {part['tool']!r} is not one of its tool_options "
                               f"({', '.join(part['tool_options'])})")
         part["tool_params"] = copy.deepcopy(part["tool_options"][part["tool"]])
-    return cfg
-
-
-def expand_split_parts(cfg: dict) -> dict:
-    """Add the parts a stereo split can produce. They copy the source part and point at their own stem.
-
-    They are derived after validation, so a song config overrides the source part (`parts.guitar`),
-    and the derived parts follow it.
-    """
-    for source, spec in cfg["stereo_split"].items():
-        part = cfg["parts"][source]
-        display = part["display_instrument"]
-        for index, name in enumerate(spec["parts"]):
-            definition = copy.deepcopy(cfg["instruments"][display])
-            definition["part_name"] += spec["part_name_suffixes"][index]
-            cfg["instruments"][name] = definition
-            derived = copy.deepcopy(part)
-            derived.update({"stem": name, "display_instrument": name, "midi_channel": spec["midi_channels"][index],
-                            "split_from": source})
-            cfg["parts"][name] = derived
-            cfg["clean"][name] = copy.deepcopy(cfg["clean"][source])
-            cfg["quantize"][name] = copy.deepcopy(cfg["quantize"][source])
-            cfg["report"]["labels"]["stems"][name] = spec["labels"][index]
     return cfg
 
 

@@ -10,7 +10,6 @@ HUNDRED = 100.0               # percent
 SECONDS_PER_MINUTE = 60.0
 TIME_DECIMALS = 4             # spec 6.1: floating-point times keep 3-4 decimals
 CENTS_PER_SEMITONE = 100.0
-DECIBELS_PER_POWER_DECADE = 10.0  # 10 log10 for power ratios
 
 # Pitch definitions.
 SEMITONES_PER_OCTAVE = 12

@@ -11,20 +11,9 @@ def _schema(root):
 
 
 def test_defaults_are_valid(root):
-    # The schema covers the files as written; parts derived from stereo_split are added after validation.
     data = yaml.safe_load((root / "config/default.yaml").read_text())
     data["instruments"] = yaml.safe_load((root / "config/instruments.yaml").read_text())
     validate(data, _schema(root))
-
-
-def test_split_parts_are_derived_from_their_source(cfg):
-    for source, spec in cfg["stereo_split"].items():
-        for index, name in enumerate(spec["parts"]):
-            part = cfg["parts"][name]
-            assert part["split_from"] == source and part["stem"] == name
-            assert part["tool_params"] == cfg["parts"][source]["tool_params"]
-            assert cfg["clean"][name] == cfg["clean"][source]
-            assert cfg["instruments"][name]["part_name"].endswith(spec["part_name_suffixes"][index])
 
 
 def test_missing_key_rejected(cfg, root):
@@ -85,8 +74,6 @@ def test_tool_params_follow_selected_tool(cfg):
 def test_every_listed_tool_can_be_selected(root, tmp_path):
     defaults = load_config(root, None, {})
     for name, part in defaults["parts"].items():
-        if "split_from" in part:
-            continue
         for tool in part["tool_options"]:
             cfg = load_config(root, _song(tmp_path, {"parts": {name: {"tool": tool}}}), {})
             assert cfg["parts"][name]["tool"] == tool
@@ -97,8 +84,6 @@ def test_switch_and_tune_a_tool(root, tmp_path):
     song = {"parts": {"guitar": {"tool": "basic-pitch", "tool_options": {"basic-pitch": {"onset_threshold": 0.6}}}}}
     cfg = load_config(root, _song(tmp_path, song), {})
     assert cfg["parts"]["guitar"]["tool_params"]["onset_threshold"] == 0.6
-    for name in cfg["stereo_split"]["guitar"]["parts"]:  # split parts follow their source part
-        assert cfg["parts"][name]["tool_params"] == cfg["parts"]["guitar"]["tool_params"]
 
 
 def test_tool_without_options_rejected(root, tmp_path):
