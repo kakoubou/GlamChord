@@ -949,7 +949,6 @@
      "type": "object",
      "additionalProperties": false,
      "required": [
-      "bleed",
       "enabled",
       "hop_length",
       "labels",
@@ -1023,46 +1022,6 @@
       },
       "side_dominance_db": {
        "type": "number"
-      },
-      "bleed": {
-       "type": "object",
-       "additionalProperties": false,
-       "required": [
-        "enabled",
-        "match_tolerance",
-        "paired_ratio",
-        "profile_floor",
-        "profile_radius",
-        "profile_sigma",
-        "unpaired",
-        "unpaired_ratio"
-       ],
-       "properties": {
-        "enabled": {
-         "type": "boolean"
-        },
-        "match_tolerance": {
-         "type": "number"
-        },
-        "profile_sigma": {
-         "type": "number"
-        },
-        "profile_radius": {
-         "type": "integer"
-        },
-        "profile_floor": {
-         "type": "number"
-        },
-        "paired_ratio": {
-         "type": "number"
-        },
-        "unpaired": {
-         "type": "boolean"
-        },
-        "unpaired_ratio": {
-         "type": "number"
-        }
-       }
       }
      }
     }

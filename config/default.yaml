@@ -228,15 +228,6 @@ stereo_split:
     min_split_share: 0.1       # split only when this share of labelled bars has two players
     min_side_share: 0.15       # ... and each side holds at least this share of the notes in those bars
     side_dominance_db: 3.0     # in single-player bars, the louder side by this much owns the notes
-    bleed:                     # in two-player bars, notes one side picked up from the other player
-      enabled: true
-      match_tolerance: 0.3     # seconds: the other side has the same pitch this close in onset
-      profile_sigma: 2.0       # semitones: smoothing of each side's pitch profile
-      profile_radius: 6        # semitones: smoothing kernel half width
-      profile_floor: 0.001     # added to each profile so unseen pitches compare finitely
-      paired_ratio: 1.5        # matched note: dropped when the other side's profile is this many times likelier
-      unpaired: true           # also drop unmatched notes that lie far inside the other side's register
-      unpaired_ratio: 4.0
 
 parts:
   guitar:

@@ -16,7 +16,6 @@ DECIBELS_PER_POWER_DECADE = 10.0  # 10 log10 for power ratios
 SEMITONES_PER_OCTAVE = 12
 A4_MIDI = 69
 A4_HZ = 440.0
-MIDI_PITCHES = 128            # MIDI note numbers 0-127
 MIDI_C_OCTAVE_OFFSET = 1      # MIDI 60 is C4: octave = midi // 12 - 1
 
 # Note-value ratios: quarter = 1. A whole note is 4 quarters; beat_type 8 is half a quarter.

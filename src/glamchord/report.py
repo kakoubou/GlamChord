@@ -123,9 +123,6 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
                 lines.append(f"- 从{stem_label(source)}音轨按左右声道拆出，这是偏{side}的一把。两把弹的不同的小节用{side}侧的转录："
                              f"{_ranges(result['two_player_bars'])}。只有一把（或两把相同）、且这一侧较响的小节，"
                              f"用整条音轨的转录：{_ranges(single)}")
-                if "bleed" in result and result["bleed"][inst]:
-                    lines.append(f"- 判为另一把吉他串进来、已删掉的音：{result['bleed'][inst]} 个（按音区判断，"
-                                 f"见 `parts/{source}/split/{inst}/bleed_notes.json`）")
         lines.append(f"- 已去除的整体时间偏移：{part['offset_seconds'] * params['milliseconds_per_second']:.0f} 毫秒；重复组：{part['repeat_groups']} 个")
         if part["unplayable"]:
             lines.append("- 无法演奏的音（通常是转录错误）：" + "、".join(

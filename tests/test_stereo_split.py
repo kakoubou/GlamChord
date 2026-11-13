@@ -1,7 +1,7 @@
 """Stereo split of one stem into two players: bar labels, the split decision, and note assignment."""
 import numpy as np
 
-from glamchord.parts.stereo_split import (ONE_PLAYER, TWO_PLAYERS, bar_labels, compose, decide_split, pan_masks, remove_bleed,
+from glamchord.parts.stereo_split import (ONE_PLAYER, TWO_PLAYERS, bar_labels, compose, decide_split, pan_masks,
                                           shared_flags)
 
 
@@ -91,28 +91,3 @@ def test_split_stem_loses_only_its_score_files(tmp_path, cfg):
     assert sorted(removed) == sorted(SCORE_OUTPUTS)
     assert all((folder / name).exists() for name in keep)
     assert not any((folder / name).exists() for name in SCORE_OUTPUTS)
-
-
-def test_bleed_goes_to_the_player_whose_register_it_fits(cfg):
-    # Left plays low chords, right plays a high line; the right side also picked up some low notes.
-    left, right = [], []
-    for bar in range(6):
-        left += _notes(bar, [41, 46, 53])
-        right += _notes(bar, [69, 72], shift=0.1)
-    right += _notes(2, [46])                  # bleed with a matching note on the left
-    right += [{"start_t": 10.9, "end_t": 11.0, "pitch": 40}]  # bleed the left side missed: no matching note
-    bars = _bars(6)
-    labels = bar_labels(left, right, bars, _params(cfg))
-    (kept_left, kept_right), (dropped_left, dropped_right) = remove_bleed(left, right, bars, labels,
-                                                                          _params(cfg)["bleed"])
-    assert not dropped_left and len(kept_left) == len(left)
-    assert {n["pitch"] for n in kept_right} == {69, 72}
-    assert {n["reason"] for n in dropped_right} == {"bleed:paired", "bleed:register"}
-
-
-def test_bleed_filter_can_be_turned_off(cfg):
-    left = _notes(0, [41])
-    right = _notes(0, [41, 70])
-    params = dict(_params(cfg)["bleed"], enabled=False)
-    kept, dropped = remove_bleed(left, right, _bars(1), ["two"], params)
-    assert kept == [left, right] and dropped == [[], []]
