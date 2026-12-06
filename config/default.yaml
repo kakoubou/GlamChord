@@ -59,6 +59,21 @@ separate:
     use_amp: true
     device: cuda
     version: BS-RoFormer SW Fixed 24e7d35e
+  # More BS-RoFormer models run on the full mix after the main separator, whichever it is. Each writes only the
+  # stems in `keep` (model stem: file name in stems_dir); those stems then go through selection like the others.
+  extra:
+    strings:              # bowed strings: violin, viola and cello together in one stem
+      enabled: true
+      code_path: vendor/msst
+      weights: vendor/bs-roformer-strings/gilliaan_bsroformer_bowedstrings_v2.ckpt
+      model_config: vendor/bs-roformer-strings/gilliaan_bsroformer_bowedstrings_v2.yaml
+      keep: {strings: violin}
+      num_overlap: 4
+      fade_divisor: 10
+      batch_size: 1
+      use_amp: true
+      device: cuda
+      version: gilliaan BS-RoFormer bowed strings v2 e49feede
   uvr_path: vendor/uvr
   weights: vendor/uvr/models/Demucs_Models/v3_v4_repo/5c90dfd2-34c22ccb.th
   stems_dir: stems
@@ -350,6 +365,40 @@ parts:
     tunings: {none: []}
     hands: null
     kit: null
+  violin:                 # the bowed-strings stem, transcribed as violin
+    stem: violin
+    display_instrument: violin
+    tool: muscriptor      # one of tool_options; its parameters become tool_params
+    tool_options:
+      muscriptor:
+        version: muscriptor 0.4.0 (8a1ef88) medium
+        model: medium
+        device: cuda
+        instruments: [violin]
+        beam_size: 1
+        amp: 1.0              # MuScriptor gives no velocity or confidence
+        pitch_map: null
+      pyin:
+        version: librosa pyin
+        sample_rate: 22050
+        fmin: 196.0
+        fmax: 3520.0
+        frame_length: 2048
+        hop_length: 256
+        median_seconds: 0.05
+        max_gap_seconds: 0.03
+        min_note_seconds: 0.06
+        round_digits: 4
+    layout: mono
+    show_chords: true
+    midi_channel: 5
+    octave_rule: false
+    octave_shift: 0
+    octave_below_share: 1.0
+    tuning: none
+    tunings: {none: []}
+    hands: null
+    kit: null
   drums:
     stem: drums
     display_instrument: drums
@@ -449,6 +498,18 @@ clean:
       array: none
       frames_per_second: 86.13
       lowest_midi: 21
+  violin:
+    <<: *clean_poly
+    input_range: [55, 103]
+    harmonic_filter: false
+    redetect_filter: false
+    repeat_detection: false
+    evidence:
+      enabled: false
+      file: none
+      array: none
+      frames_per_second: 86.13
+      lowest_midi: 21
   drums:
     <<: *clean_poly
     harmonic_filter: false
@@ -483,6 +544,9 @@ quantize:
   vocals:
     <<: *quantize_common
     monophonic: true
+  violin:
+    <<: *quantize_common
+    monophonic: false     # keep double stops
   drums:
     <<: *quantize_common
     triplets: false
@@ -544,7 +608,7 @@ report:
   # Chinese labels for the report; keys are the program's own names.
   drop_reasons: {range: 超出音域, short: 过短, merged: 合并重复, ghost: 谐波重影, redetected: 余音, weak: 过弱, low: 低置信度}
   labels:
-    stems: {vocals: 人声, drums: 鼓, bass: 贝斯, guitar: 吉他, piano: 钢琴, other: 其他}
+    stems: {vocals: 人声, drums: 鼓, bass: 贝斯, guitar: 吉他, piano: 钢琴, other: 其他, violin: 小提琴}
     confidence: {high: 高, low: 低, inferred: 推断补出}
     modes: {major: 大调, minor: 小调}
     sources: {auto: 自动, override: 人工指定}

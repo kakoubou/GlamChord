@@ -1,7 +1,7 @@
 # GlamChord
 
 GlamChord turns audio, or a video with sound, into scores you can edit in MuseScore. You get a chord chart plus a
-note-level part for each instrument it hears (guitar, bass, piano, drums and more), and a full score that puts every
+note-level part for each instrument it hears (guitar, bass, piano, drums, violin and more), and a full score that puts every
 instrument on its own staff.
 
 ## How it works
@@ -10,7 +10,8 @@ instrument on its own staff.
 audio / video → extract audio (ffmpeg)
   ├─ full mix → beat map, meter, key          (shared by the whole song)
   ├─ full mix → BTC → chord chart             (shared by the whole song)
-  └─ full mix → BS-RoFormer SW stem separation
+  ├─ full mix → BS-RoFormer SW stem separation
+  └─ full mix → bowed-strings separation → violin stem
        └─ each stem: transcribe → clean → quantize → notate → part (.mscz)
 all parts → merge → full score (.mscz, one staff per instrument)
 ```
@@ -98,6 +99,8 @@ Every parameter lives in YAML; none are hard-coded:
 - `config/vendor.yaml`: pinned external code, weights and environments
 - `outputs/<song>/config.yaml`: per-song overrides. For example, `parts.<instrument>.tool` switches an instrument's
   transcription tool to another entry in its `tool_options`.
+- `separate.extra`: extra separators run on the full mix. `separate.extra.strings` extracts the bowed strings
+  (violin, viola and cello together) as the `violin` stem; set its `enabled` to `false` to skip it.
 
 `config/schema.json` is generated from the configuration. Regenerate it after adding or removing options:
 
@@ -122,6 +125,7 @@ them from their upstream sources.
 | Chord recognition | [BTC](https://github.com/jayg996/BTC-ISMIR19) |
 | Beat tracking | [Beat This!](https://github.com/CPJKU/beat_this) |
 | Stem separation (default) | [Music-Source-Separation-Training](https://github.com/ZFTurbo/Music-Source-Separation-Training) with [BS-RoFormer SW](https://huggingface.co/FractalSurfer/BS-RoFormer-SW-6stem) weights |
+| Violin stem separation | [gilliaan bowed-strings BS-RoFormer](https://huggingface.co/gilliaan/Stem-Separation-Models) weights, run with Music-Source-Separation-Training |
 | Stem separation (alternative) | Demucs via [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) |
 | Transcription (default) | [MuScriptor](https://github.com/muscriptor/muscriptor) |
 | Transcription (alternatives) | [Basic Pitch](https://github.com/spotify/basic-pitch), Transkun, [ADTOF-pytorch](https://github.com/xavriley/ADTOF-pytorch) |
@@ -130,6 +134,7 @@ Some model weights carry restrictions of their own:
 
 - **MuScriptor weights:** CC BY-NC 4.0 (non-commercial use only).
 - **BS-RoFormer SW weights:** no license is declared, so treat them as personal use only.
+- **Bowed-strings separation weights:** CC BY-NC-SA 4.0 (non-commercial use only).
 
 Each tool's own license applies to that tool. The MIT license below covers only the code in this repository.
 

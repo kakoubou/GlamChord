@@ -196,6 +196,7 @@
    "required": [
     "bs_roformer",
     "device",
+    "extra",
     "overlap",
     "seed",
     "shifts",
@@ -253,6 +254,68 @@
       },
       "version": {
        "type": "string"
+      }
+     }
+    },
+    "extra": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "strings"
+     ],
+     "properties": {
+      "strings": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "batch_size",
+        "code_path",
+        "device",
+        "enabled",
+        "fade_divisor",
+        "keep",
+        "model_config",
+        "num_overlap",
+        "use_amp",
+        "version",
+        "weights"
+       ],
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "code_path": {
+         "type": "string"
+        },
+        "weights": {
+         "type": "string"
+        },
+        "model_config": {
+         "type": "string"
+        },
+        "keep": {
+         "type": "object"
+        },
+        "num_overlap": {
+         "type": "integer"
+        },
+        "fade_divisor": {
+         "type": "integer"
+        },
+        "batch_size": {
+         "type": "integer"
+        },
+        "use_amp": {
+         "type": "boolean"
+        },
+        "device": {
+         "type": "string",
+         "pattern": "^cuda(:[0-9]+)?$"
+        },
+        "version": {
+         "type": "string"
+        }
+       }
       }
      }
     },
@@ -1577,6 +1640,7 @@
     "drums",
     "guitar",
     "piano",
+    "violin",
     "vocals"
    ],
    "properties": {
@@ -2231,6 +2295,159 @@
       "kit": {}
      }
     },
+    "violin": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "display_instrument",
+      "hands",
+      "kit",
+      "layout",
+      "midi_channel",
+      "octave_below_share",
+      "octave_rule",
+      "octave_shift",
+      "show_chords",
+      "stem",
+      "tool",
+      "tool_options",
+      "tuning",
+      "tunings"
+     ],
+     "properties": {
+      "stem": {
+       "type": "string"
+      },
+      "display_instrument": {
+       "type": "string"
+      },
+      "tool": {
+       "type": "string"
+      },
+      "tool_options": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "muscriptor",
+        "pyin"
+       ],
+       "properties": {
+        "muscriptor": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "amp",
+          "beam_size",
+          "device",
+          "instruments",
+          "model",
+          "pitch_map",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "model": {
+           "type": "string"
+          },
+          "device": {
+           "type": "string",
+           "pattern": "^cuda(:[0-9]+)?$"
+          },
+          "instruments": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           }
+          },
+          "beam_size": {
+           "type": "integer"
+          },
+          "amp": {
+           "type": "number"
+          },
+          "pitch_map": {}
+         }
+        },
+        "pyin": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "fmax",
+          "fmin",
+          "frame_length",
+          "hop_length",
+          "max_gap_seconds",
+          "median_seconds",
+          "min_note_seconds",
+          "round_digits",
+          "sample_rate",
+          "version"
+         ],
+         "properties": {
+          "version": {
+           "type": "string"
+          },
+          "sample_rate": {
+           "type": "integer"
+          },
+          "fmin": {
+           "type": "number"
+          },
+          "fmax": {
+           "type": "number"
+          },
+          "frame_length": {
+           "type": "integer"
+          },
+          "hop_length": {
+           "type": "integer"
+          },
+          "median_seconds": {
+           "type": "number"
+          },
+          "max_gap_seconds": {
+           "type": "number"
+          },
+          "min_note_seconds": {
+           "type": "number"
+          },
+          "round_digits": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      },
+      "layout": {
+       "type": "string"
+      },
+      "show_chords": {
+       "type": "boolean"
+      },
+      "midi_channel": {
+       "type": "integer"
+      },
+      "octave_rule": {
+       "type": "boolean"
+      },
+      "octave_shift": {
+       "type": "integer"
+      },
+      "octave_below_share": {
+       "type": "number"
+      },
+      "tuning": {
+       "type": "string"
+      },
+      "tunings": {
+       "type": "object"
+      },
+      "hands": {},
+      "kit": {}
+     }
+    },
     "drums": {
      "type": "object",
      "additionalProperties": false,
@@ -2654,6 +2871,7 @@
     "drums",
     "guitar",
     "piano",
+    "violin",
     "vocals"
    ],
    "properties": {
@@ -3214,6 +3432,149 @@
       }
      }
     },
+    "violin": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "correct_offset",
+      "drop_amp",
+      "evidence",
+      "evidence_threshold",
+      "ghost_intervals",
+      "ghost_lower_min_amp",
+      "ghost_max_amp",
+      "grid_ticks",
+      "harmonic_filter",
+      "high_amp",
+      "inferred_length_ticks",
+      "input_range",
+      "keep_low_confidence",
+      "merge_fragments",
+      "min_note_seconds",
+      "new_onset_amp",
+      "redetect_amp_ratio",
+      "redetect_filter",
+      "redetect_max_amp",
+      "redetect_window_ticks",
+      "repeat_detection",
+      "repeat_min_bars",
+      "repeat_similarity",
+      "round_digits",
+      "template_coverage",
+      "template_vote_share"
+     ],
+     "properties": {
+      "input_range": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "correct_offset": {
+       "type": "boolean"
+      },
+      "grid_ticks": {
+       "type": "integer"
+      },
+      "min_note_seconds": {
+       "type": "number"
+      },
+      "new_onset_amp": {
+       "type": "number"
+      },
+      "merge_fragments": {
+       "type": "boolean"
+      },
+      "harmonic_filter": {
+       "type": "boolean"
+      },
+      "ghost_intervals": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "ghost_max_amp": {
+       "type": "number"
+      },
+      "ghost_lower_min_amp": {
+       "type": "number"
+      },
+      "redetect_filter": {
+       "type": "boolean"
+      },
+      "redetect_window_ticks": {
+       "type": "integer"
+      },
+      "redetect_max_amp": {
+       "type": "number"
+      },
+      "redetect_amp_ratio": {
+       "type": "number"
+      },
+      "repeat_detection": {
+       "type": "boolean"
+      },
+      "repeat_similarity": {
+       "type": "number"
+      },
+      "repeat_min_bars": {
+       "type": "integer"
+      },
+      "template_vote_share": {
+       "type": "number"
+      },
+      "template_coverage": {
+       "type": "number"
+      },
+      "high_amp": {
+       "type": "number"
+      },
+      "drop_amp": {
+       "type": "number"
+      },
+      "keep_low_confidence": {
+       "type": "boolean"
+      },
+      "evidence_threshold": {
+       "type": "number"
+      },
+      "inferred_length_ticks": {
+       "type": "integer"
+      },
+      "round_digits": {
+       "type": "integer"
+      },
+      "evidence": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "array",
+        "enabled",
+        "file",
+        "frames_per_second",
+        "lowest_midi"
+       ],
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "file": {
+         "type": "string"
+        },
+        "array": {
+         "type": "string"
+        },
+        "frames_per_second": {
+         "type": "number"
+        },
+        "lowest_midi": {
+         "type": "integer"
+        }
+       }
+      }
+     }
+    },
     "drums": {
      "type": "object",
      "additionalProperties": false,
@@ -3401,6 +3762,7 @@
     "drums",
     "guitar",
     "piano",
+    "violin",
     "vocals"
    ],
    "properties": {
@@ -3513,6 +3875,42 @@
      }
     },
     "vocals": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "monophonic",
+      "straight_grid_ticks",
+      "triplet_beat_type",
+      "triplet_grid_ticks",
+      "triplet_min_improvement",
+      "triplet_min_notes",
+      "triplets"
+     ],
+     "properties": {
+      "straight_grid_ticks": {
+       "type": "integer"
+      },
+      "triplet_grid_ticks": {
+       "type": "integer"
+      },
+      "triplets": {
+       "type": "boolean"
+      },
+      "triplet_beat_type": {
+       "type": "integer"
+      },
+      "triplet_min_notes": {
+       "type": "integer"
+      },
+      "triplet_min_improvement": {
+       "type": "number"
+      },
+      "monophonic": {
+       "type": "boolean"
+      }
+     }
+    },
+    "violin": {
      "type": "object",
      "additionalProperties": false,
      "required": [

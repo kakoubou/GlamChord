@@ -53,6 +53,18 @@ weights:
     sha256: f9fada9f94e5ba2d2e4600196299459294bc5f532b314c209cc156ac63e4329b
     size: 4613
     dest: vendor/bs-roformer-sw/BS-Rofo-SW-Fixed.yaml
+  # Bowed-strings separator (strings / other) for the violin part, by gilliaan on Hugging Face. CC BY-NC-SA 4.0:
+  # non-commercial. Its strings stem holds violin, viola and cello together.
+  bs-roformer-strings-checkpoint:
+    url: https://huggingface.co/gilliaan/Stem-Separation-Models/resolve/62fe7d8e363e7285d1d24aaaab87351ebc566bae/BowedStrings/BandSplitRoformer/gilliaan_bsroformer_bowedstrings_v2.ckpt
+    sha256: e49feede4125404930ea4dd2cd634b8a5850cc9e24dc0565a01ccac466a5bbff
+    size: 303413749
+    dest: vendor/bs-roformer-strings/gilliaan_bsroformer_bowedstrings_v2.ckpt
+  bs-roformer-strings-config:
+    url: https://huggingface.co/gilliaan/Stem-Separation-Models/resolve/62fe7d8e363e7285d1d24aaaab87351ebc566bae/BowedStrings/BandSplitRoformer/gilliaan_bsroformer_bowedstrings_v2.yaml
+    sha256: f32c4491984d6d3656cb078626758bef30ed0367e0d19c50d96392812a6eca74
+    size: 2431
+    dest: vendor/bs-roformer-strings/gilliaan_bsroformer_bowedstrings_v2.yaml
   htdemucs_6s:
     url: https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/5c90dfd2-34c22ccb.th
     sha256: 34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd

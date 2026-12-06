@@ -22,6 +22,15 @@ def _stems(song: Song) -> list[str]:
     return [f"{params['stems_dir']}/{name}.wav" for name in params["sources"]]
 
 
+def _extra_names(song: Song) -> list[str]:
+    """Stem names written by the enabled extra separators (`separate.extra`)."""
+    return [name for spec in song.cfg["separate"]["extra"].values() if spec["enabled"] for name in spec["keep"].values()]
+
+
+def _all_stem_names(song: Song) -> list[str]:
+    return [*song.cfg["separate"]["sources"], *_extra_names(song)]
+
+
 def step_prepare(song: Song, source: Path) -> None:
     params = song.cfg["prepare"]
     audio = params["audio_file"]
@@ -39,18 +48,20 @@ def step_prepare(song: Song, source: Path) -> None:
                       action=lambda: media.prepare(source, song.dir, song.root, params))
 
 
-def _separate_bs_roformer(song: Song, params: dict, audio: str) -> str:
+def _separate_bs_roformer(song: Song, settings: dict, keep: dict, step: str) -> str:
     """The model's YAML uses python tuples, so read it here; adapters take JSON only (spec 5.3)."""
-    settings = params["bs_roformer"]
+    params = song.cfg["separate"]
     loader = type("TupleLoader", (yaml.SafeLoader,), {})
     loader.add_constructor("tag:yaml.org,2002:python/tuple", lambda load, node: load.construct_sequence(node))
     with (song.root / settings["model_config"]).open(encoding="utf-8") as handle:
         model_config = yaml.load(handle, Loader=loader)
-    run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step="separate", env_name="bs-roformer",
+    instruments = model_config["training"]["instruments"]
+    run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step=step, env_name="bs-roformer",
                 adapter="bs_roformer_separate.py", params={
                     "code_path": str(song.root / settings["code_path"]), "weights": str(song.root / settings["weights"]),
-                    "input": str(song.dir / audio), "out_dir": str(song.dir / params["stems_dir"]),
-                    "model": model_config["model"], "instruments": model_config["training"]["instruments"],
+                    "input": str(song.dir / song.cfg["prepare"]["audio_file"]), "out_dir": str(song.dir / params["stems_dir"]),
+                    "model": model_config["model"], "instruments": instruments,
+                    "keep": {name: name for name in instruments} if keep is None else keep,
                     "sample_rate": model_config["audio"]["sample_rate"], "chunk_size": model_config["audio"]["chunk_size"],
                     "num_overlap": settings["num_overlap"], "fade_divisor": settings["fade_divisor"],
                     "batch_size": settings["batch_size"], "use_amp": settings["use_amp"], "device": settings["device"],
@@ -64,7 +75,7 @@ def step_separate(song: Song) -> None:
 
     def action() -> str:
         if params["tool"] == BS_ROFORMER:
-            return _separate_bs_roformer(song, params, audio)
+            return _separate_bs_roformer(song, params["bs_roformer"], None, "separate")
         run_adapter(root=song.root, cfg=song.cfg, song_dir=song.dir, step="separate", env_name="uvr",
                     adapter="demucs_separate.py", params={
                         "uvr_path": str(song.root / params["uvr_path"]), "weights": str(song.root / params["weights"]),
@@ -73,8 +84,15 @@ def step_separate(song: Song) -> None:
                         "device": params["device"], "seed": params["seed"]})
         return params["version"]
 
-    song.manifest.run("separate", inputs=[audio], outputs=_stems(song), cfg=song.cfg, sections=["separate"],
+    song.manifest.run("separate", inputs=[audio], outputs=_stems(song), cfg=song.cfg,
+                      sections=[f"separate.{key}" for key in params if key != "extra"],
                       force=song.force, action=action)
+    for name, spec in params["extra"].items():
+        if spec["enabled"]:
+            step = f"separate.{name}"
+            song.manifest.run(step, inputs=[audio], outputs=[f"{params['stems_dir']}/{stem}.wav" for stem in spec["keep"].values()],
+                              cfg=song.cfg, sections=[f"separate.extra.{name}", "separate.stems_dir", "separate.seed"],
+                              force=song.force, action=lambda spec=spec, step=step: _separate_bs_roformer(song, spec, spec["keep"], step))
 
 
 def step_chords_raw(song: Song) -> None:
@@ -143,7 +161,7 @@ def step_select(song: Song, forced: list[str] | None) -> None:
     stems = song.cfg["separate"]
 
     def action() -> str:
-        paths = {name: song.dir / stems["stems_dir"] / f"{name}.wav" for name in stems["sources"]}
+        paths = {name: song.dir / stems["stems_dir"] / f"{name}.wav" for name in _all_stem_names(song)}
         mix = song.dir / song.cfg["prepare"]["audio_file"]
         levels = {name: max_window_rms(path, params["window_seconds"]) for name, path in paths.items()}
         shares = {name: max_mix_share(path, mix, params["window_seconds"], params["mix_floor_ratio"])
@@ -154,7 +172,8 @@ def step_select(song: Song, forced: list[str] | None) -> None:
     marker = song.dir / "logs" / "instruments_request.txt"
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(",".join(forced) if forced else "auto")
-    song.manifest.run("select", inputs=[*_stems(song), song.cfg["prepare"]["audio_file"], "logs/instruments_request.txt"], outputs=["selection.json"], cfg=song.cfg,
+    extra = [f"{stems['stems_dir']}/{name}.wav" for name in _extra_names(song)]
+    song.manifest.run("select", inputs=[*_stems(song), *extra, song.cfg["prepare"]["audio_file"], "logs/instruments_request.txt"], outputs=["selection.json"], cfg=song.cfg,
                       sections=["select"], force=song.force, action=action)
 
 

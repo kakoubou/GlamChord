@@ -1,4 +1,4 @@
-"""Separate with BS-RoFormer SW, overlap-adding fixed-size chunks. Usage: <envs/bs-roformer python> bs_roformer_separate.py params.json"""
+"""Separate with a BS-RoFormer model, overlap-adding fixed-size chunks; `keep` maps the model stems to write to their file names. Usage: <envs/bs-roformer python> bs_roformer_separate.py params.json"""
 import json
 import sys
 from pathlib import Path
@@ -61,7 +61,10 @@ result = (result / weight.clamp_min(torch.finfo(torch.float32).eps))[:, :, chunk
 out = Path(params["out_dir"])
 out.mkdir(parents=True, exist_ok=True)
 for name, stem in zip(params["instruments"], result):
-    tmp = out / f"{name}.part.wav"
+    if name not in params["keep"]:
+        continue
+    target = params["keep"][name]
+    tmp = out / f"{target}.part.wav"
     sf.write(tmp, stem.numpy().T, rate)
-    tmp.replace(out / f"{name}.wav")
-    print(name, flush=True)
+    tmp.replace(out / f"{target}.wav")
+    print(name, "->", target, flush=True)
