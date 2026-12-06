@@ -59,6 +59,13 @@ CHORD_QUALITIES = {
 NO_CHORD_LABEL = "N"
 UNKNOWN_CHORD_LABEL = "X"
 
+# Chord review: a triad has three tones; in a seventh chord the seventh is the fourth tone (index 3).
+TRIAD_SIZE = 3
+SEVENTH_INDEX = 3
+# Name of the bass's role by its index in a chord's tones (root position, first and second inversion).
+CHORD_TONE_ROLES = ("root", "third", "fifth")
+CHORD_TONE_ROLE_OTHER = "other"
+
 # Line-of-fifths offset of each chord tone above the root, parallel to "intervals".
 # M3=+4, m3=-3, P5=+1, d5=-6, A5=+8, M6=+3, d7=-9, m7=-2, M7=+5, M2=+2, P4=-1.
 CHORD_TONE_FIFTHS = {

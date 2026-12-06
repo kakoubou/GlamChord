@@ -919,6 +919,7 @@
     "min_beats",
     "raw_file",
     "refine",
+    "review",
     "snap_half_beat",
     "tick_grid"
    ],
@@ -962,6 +963,203 @@
       },
       "unrefined_file": {
        "type": "string"
+      }
+     }
+    },
+    "review": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "bass_bonus",
+      "bass_missing_penalty",
+      "bass_parts",
+      "bass_range",
+      "borrowed_tones",
+      "doubt_margin",
+      "enabled",
+      "extra_tone_penalty",
+      "inversion_parts",
+      "melody_parts",
+      "melody_weight",
+      "missing_tone_penalty",
+      "missing_tone_share",
+      "onset_weight_first",
+      "onset_weight_other",
+      "out_of_key_penalty",
+      "outside_penalty",
+      "qualities",
+      "quality_penalty",
+      "recognised_bonus",
+      "reduce",
+      "seventh_min_share",
+      "skip_parts",
+      "split_min_beats",
+      "split_share",
+      "sustain_weight"
+     ],
+     "properties": {
+      "enabled": {
+       "type": "boolean"
+      },
+      "bass_parts": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "inversion_parts": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "melody_parts": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "melody_weight": {
+       "type": "number"
+      },
+      "skip_parts": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "bass_range": {
+       "type": "integer"
+      },
+      "onset_weight_first": {
+       "type": "number"
+      },
+      "onset_weight_other": {
+       "type": "number"
+      },
+      "sustain_weight": {
+       "type": "number"
+      },
+      "split_min_beats": {
+       "type": "integer"
+      },
+      "split_share": {
+       "type": "number"
+      },
+      "qualities": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "reduce": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "aug",
+        "dim7",
+        "maj6",
+        "min6",
+        "minmaj7",
+        "sus2",
+        "sus4"
+       ],
+       "properties": {
+        "maj6": {
+         "type": "string"
+        },
+        "min6": {
+         "type": "string"
+        },
+        "minmaj7": {
+         "type": "string"
+        },
+        "dim7": {
+         "type": "string"
+        },
+        "aug": {
+         "type": "string"
+        },
+        "sus2": {
+         "type": "string"
+        },
+        "sus4": {
+         "type": "string"
+        }
+       }
+      },
+      "seventh_min_share": {
+       "type": "number"
+      },
+      "outside_penalty": {
+       "type": "number"
+      },
+      "missing_tone_share": {
+       "type": "number"
+      },
+      "missing_tone_penalty": {
+       "type": "number"
+      },
+      "out_of_key_penalty": {
+       "type": "number"
+      },
+      "borrowed_tones": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "extra_tone_penalty": {
+       "type": "number"
+      },
+      "quality_penalty": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "dim",
+        "hdim7"
+       ],
+       "properties": {
+        "dim": {
+         "type": "number"
+        },
+        "hdim7": {
+         "type": "number"
+        }
+       }
+      },
+      "bass_bonus": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "fifth",
+        "other",
+        "root",
+        "third"
+       ],
+       "properties": {
+        "root": {
+         "type": "number"
+        },
+        "third": {
+         "type": "number"
+        },
+        "fifth": {
+         "type": "number"
+        },
+        "other": {
+         "type": "number"
+        }
+       }
+      },
+      "bass_missing_penalty": {
+       "type": "number"
+      },
+      "recognised_bonus": {
+       "type": "number"
+      },
+      "doubt_margin": {
+       "type": "number"
       }
      }
     }

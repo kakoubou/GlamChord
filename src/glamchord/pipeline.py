@@ -177,24 +177,35 @@ def step_select(song: Song, forced: list[str] | None) -> None:
                       sections=["select"], force=song.force, action=action)
 
 
-def step_chord_refine(song: Song) -> None:
-    """S10 reads the bass notes, and only rewrites the chord layer."""
+def step_chord_refine(song: Song, instruments: list[str]) -> None:
+    """S10: bass inversions and boundaries (from the bass part), then the review by the user's chord rules
+    (from every part's quantized notes). Only rewrites the chord layer, starting each time from the
+    unrefined chords so that turning either off takes effect."""
+    from glamchord.chord_review import review_chords
     params = song.cfg["chords"]
-    refine = params["refine"]
+    refine, review = params["refine"], params["review"]
     base = refine["unrefined_file"]
     bass_clean = "parts/bass/clean_notes.json"
-    if not refine["enabled"] or not (song.dir / bass_clean).exists():
-        return
+    use_bass = refine["enabled"] and (song.dir / bass_clean).exists()
+    quantized = {name: f"parts/{name}/quantized.json" for name in instruments
+                 if review["enabled"] and (song.dir / "parts" / name / "quantized.json").exists()}
 
     def action() -> str:
         doc = read_json(song.dir / base)
-        clean = read_json(song.dir / bass_clean)
-        chords, notes = chordmod.refine_with_bass(doc["chords"], clean["kept"], read_json(song.dir / "context.json"), refine)
-        write_json(song.dir / params["file"], {"source": doc["source"], "refined": True, "chords": chords, "notes": notes})
-        return "refine"
+        context = read_json(song.dir / "context.json")
+        chords, notes = doc["chords"], []
+        if use_bass:
+            chords, notes = chordmod.refine_with_bass(chords, read_json(song.dir / bass_clean)["kept"], context, refine)
+        out = {"source": doc["source"], "refined": use_bass, "chords": chords, "notes": notes}
+        if review["enabled"]:
+            parts = {name: read_json(song.dir / rel)["notes"] for name, rel in quantized.items()}
+            out["chords"], out["review"] = review_chords(chords, parts, context, review)
+        write_json(song.dir / params["file"], out)
+        return "refine+review" if review["enabled"] else "refine"
 
-    song.manifest.run("chord-refine", inputs=[base, bass_clean, "context.json"], outputs=[params["file"]], cfg=song.cfg,
-                      sections=["chords.refine"], force=song.force, action=action)
+    song.manifest.run("chord-refine", inputs=[base, "context.json", *([bass_clean] if use_bass else []), *quantized.values()],
+                      outputs=[params["file"]], cfg=song.cfg, sections=["chords.refine", "chords.review", "score"],
+                      force=song.force, action=action)
 
 
 def step_merge(song: Song, instruments: list[str]) -> None:

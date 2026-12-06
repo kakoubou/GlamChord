@@ -37,6 +37,19 @@ def _accidentals(name: str) -> str:
     return name[:1] + name[1:].replace("b", "♭").replace("#", "♯")
 
 
+def _ranges(numbers: list[int]) -> str:
+    """Bar numbers as compact ranges: 第 3～7、10 小节."""
+    spans, start, prev = [], numbers[0], numbers[0]
+    for n in [*numbers[1:], None]:
+        if n is not None and n == prev + 1:
+            prev = n
+            continue
+        spans.append(f"{start}～{prev}" if prev > start else f"{start}")
+        if n is not None:
+            start = prev = n
+    return "第 " + "、".join(spans) + " 小节"
+
+
 def _bars(rows: list[tuple[int, float]]) -> str:
     return "、".join(f"第 {b} 小节（{s * HUNDRED:.0f}%）" for b, s in rows)
 
@@ -69,6 +82,15 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
                      f"置信度 {change['confidence']}，{source_label(change['source'])}，依据：{'；'.join(change['reasons'])}")
     if context["warnings"]:
         lines += ["", "### 警告", ""] + [f"- {w}" for w in context["warnings"]]
+    if "review" in chords_doc:
+        review = chords_doc["review"]
+        used = "、".join(f"{stem_label(name) if name != 'none' else '无低音（沿用识别结果或上一小节）'} {count} 小节"
+                        for name, count in review["bass_parts"].items())
+        lines += ["", "### 和弦审核", "",
+                  "按用户的规则逐小节重定：低音定根音，只用三和弦和七和弦，每小节都标，低音在小节中间明确换根音时才标两个。",
+                  f"- 低音来源：{used or '无'}",
+                  f"- 改动的小节：{len(review['changed_bars'])} / {review['bars']}；和弦数 {review['chords_before']} → {review['chords_after']}",
+                  "- 拿不准的小节（谱上和弦需要人工核对）：" + (_ranges(review["doubtful_bars"]) if review["doubtful_bars"] else "无")]
     if "notes" in chords_doc and chords_doc["notes"]:
         lines += ["", "### 和弦校正说明", ""] + [f"- {n}" for n in chords_doc["notes"]]
 

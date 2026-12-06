@@ -213,6 +213,38 @@ chords:
     boundary_tolerance_beats: 1.0
     tick_grid: 3
     unrefined_file: chords_unrefined.json
+  # The user's chord rules, applied bar by bar after the bass refinement and before notation:
+  # the bass decides the root; triads and seventh chords only; every bar is marked, repeats too;
+  # one chord per bar unless the bass root clearly changes mid-bar. The recognised chords are a prior.
+  review:
+    enabled: true
+    bass_parts: [bass, piano, other, guitar]   # bass line from the first of these with notes in the bar
+    inversion_parts: [bass, piano, other]      # slash chords only when the bass comes from one of these
+    melody_parts: [vocals, violin]             # count for chord quality, weighted less
+    melody_weight: 0.3
+    skip_parts: [drums]
+    bass_range: 7              # semitones: an onset is bass only within a fifth above the part's lowest onset in the bar
+    onset_weight_first: 12.0   # bass weight of the lowest onset on the segment's first beat
+    onset_weight_other: 6.0    # ... on its other beats
+    sustain_weight: 1.0        # per beat a bass-register note sounds
+    split_min_beats: 4         # bars with fewer beats keep one chord
+    split_share: 0.6           # each half's bass pitch class must hold this share of that half,
+                               # and the second half's first beat must have a bass onset of that pitch class
+    qualities: [maj, min, "7", maj7, min7, dim, hdim7]
+    # Recognised qualities outside `qualities`, reduced to the nearest triad or seventh chord.
+    reduce: {maj6: maj, min6: min, minmaj7: min, dim7: dim, aug: maj, sus2: maj, sus4: maj}
+    seventh_min_share: 0.12    # a seventh chord needs its seventh to hold this share of the segment's weight
+    outside_penalty: 0.6       # per unit of weight on pitch classes outside the chord
+    missing_tone_share: 0.05   # a chord tone below this share counts as not played
+    missing_tone_penalty: 0.15
+    out_of_key_penalty: 0.06   # per chord tone outside the key and borrowed_tones
+    borrowed_tones: [8, 10]    # semitones above the major tonic: #5 (V of the relative minor), bVII
+    extra_tone_penalty: 0.02   # per tone beyond a triad: the plain triad wins ties
+    quality_penalty: {dim: 0.1, hdim7: 0.1}   # rare qualities need clearer evidence
+    bass_bonus: {root: 0.35, third: 0.12, fifth: 0.12, other: 0.05}
+    bass_missing_penalty: 0.3
+    recognised_bonus: 0.25     # times the share of the segment the recognised chord covers
+    doubt_margin: 0.05         # best and second-best chord closer than this (share of weight): marked doubtful
 
 select:
   window_seconds: 8.0

@@ -13,8 +13,14 @@ audio / video → extract audio (ffmpeg)
   ├─ full mix → BS-RoFormer SW stem separation
   └─ full mix → bowed-strings separation → violin stem
        └─ each stem: transcribe → clean → quantize → notate → part (.mscz)
+                               (before notate: chord review from the quantized parts)
 all parts → merge → full score (.mscz, one staff per instrument)
 ```
+
+The chord review rewrites the recognised chords bar by bar: the bass line decides the root and where the
+chord changes, only triads and seventh chords are written, every bar gets a chord even when it repeats,
+and a bar gets a second chord only where the bass root clearly changes mid-bar. The recognised chords
+are kept in `chords_unrefined.json`; settings are under `chords.review`.
 
 Every step writes its result to `outputs/<song>/`, so you can run steps one at a time and resume from any of them.
 
@@ -78,8 +84,8 @@ uv run glamchord part my_song guitar --from quantize
 uv run glamchord status my_song
 ```
 
-Steps, in order: `prepare`, `separate`, `chords-raw`, `context`, `chords`, `select`, `parts`, `chord-refine`,
-`notate`, `merge`, `report`.
+Steps, in order: `prepare`, `separate`, `chords-raw`, `context`, `chords`, `select`, `parts`, `chord-refine`
+(bass inversions and the chord review), `notate`, `merge`, `report`.
 
 ### Output
 

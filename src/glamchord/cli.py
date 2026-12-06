@@ -149,7 +149,7 @@ def cmd_run(args, root: Path) -> int:
         "chords": lambda: pipeline.step_chords(song),
         "select": lambda: pipeline.step_select(song, forced),
         "parts": lambda: _for_each_part(song, _selected(song), failed, run_part_analysis),
-        "chord-refine": lambda: pipeline.step_chord_refine(song),
+        "chord-refine": lambda: pipeline.step_chord_refine(song, working()),
         "notate": lambda: _for_each_part(song, _selected(song), failed, run_part_score),
         "merge": lambda: pipeline.step_merge(song, working()) if working() else None,
         "report": lambda: pipeline.step_report(song, working(), failed),
@@ -211,7 +211,8 @@ def dispatch(args, root: Path) -> int:
         song = _song(args, root)
         pipeline.step_select(song, _instrument_list(args.instruments, song.cfg))
     elif command == "chord-refine":
-        pipeline.step_chord_refine(_song(args, root))
+        song = _song(args, root)
+        pipeline.step_chord_refine(song, _selected(song))
     elif command == "merge":
         song = _song(args, root)
         pipeline.step_merge(song, _finished(song)[0])
