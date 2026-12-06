@@ -196,11 +196,11 @@ def step_merge(song: Song, instruments: list[str]) -> None:
                 part["drum_kit"] = cfg["parts"]["drums"]["kit"]
         orders = {inst: cfg["instruments"][cfg["parts"][inst]["display_instrument"]]["score_order"] for inst in instruments}
         percussion = {inst for inst in instruments if cfg["parts"][inst]["layout"] == "percussion"}
-        atomic_write_text(song.dir / xml, full_score(parts, title=song.name, orders=orders, keep_tab=params["keep_tab"],
+        atomic_write_text(song.dir / xml, full_score(parts, title=song.title, orders=orders, keep_tab=params["keep_tab"],
                                                      options=part_options(cfg), percussion=percussion))
         return "merge"
 
-    song.manifest.run("merge", inputs=inputs, outputs=[xml], cfg=song.cfg, sections=["merge", "notation"],
+    song.manifest.run("merge", inputs=inputs, outputs=[xml], cfg=song.cfg, sections=["merge", "notation", "score"],
                       force=song.force, action=build)
     outputs = [f"{score_dir}/full.mscz", f"{score_dir}/full.pdf", f"{score_dir}/full.wav"]
 

@@ -26,6 +26,11 @@ class Song:
     manifest: Manifest
     force: bool
 
+    @property
+    def title(self) -> str:
+        """Title printed on the scores: `score.title` from the config, else the song name."""
+        return self.cfg["score"]["title"] or self.name
+
     @classmethod
     def open(cls, root: Path, name: str, cli_overrides: dict, force: bool) -> "Song":
         bootstrap = load_config(root, None, {})

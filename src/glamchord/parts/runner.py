@@ -130,7 +130,7 @@ def step_notate(song: Song, instrument: str, from_step: str | None) -> None:
             score["drum_kit"] = part_params["kit"]
         write_json(out / "score_part.json", score)
         single = {**score, "show_chords": part_params["show_chords"], "show_tempo": True, "drop_tab": False}
-        atomic_write_text(out / "part.musicxml", write_score([single], f"{song.name} - {score['part_name']}", part_options(cfg)))
+        atomic_write_text(out / "part.musicxml", write_score([single], f"{song.title} - {score['part_name']}", part_options(cfg)))
         write_json(out / "report.json", _part_report(out, score))
         return "notate"
 

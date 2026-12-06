@@ -53,12 +53,14 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
-    "divisions"
+    "divisions",
+    "title"
    ],
    "properties": {
     "divisions": {
      "type": "integer"
-    }
+    },
+    "title": {}
    }
   },
   "tools": {

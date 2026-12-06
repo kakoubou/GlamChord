@@ -16,6 +16,7 @@ paths:
 
 score:
   divisions: 12     # ticks per quarter: 16ths are 3, eighth triplets are 4
+  title: null       # title printed on every score; null uses the song name
 
 tools:
   env_python:
