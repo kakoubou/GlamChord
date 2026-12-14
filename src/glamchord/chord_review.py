@@ -53,6 +53,15 @@ def _bass_rows(rows: list[Row], params: dict) -> list[Row]:
     return [r for r in rows if r.pitch < floor + params["bass_range"]]
 
 
+def _half_bass(rows: list[Row], lo: int, hi: int, params: dict) -> list[Row]:
+    """The bass line of [lo, hi) alone: notes sounding there within `bass_range` of the lowest onset there."""
+    onsets = [r.pitch for r in rows if r.onset and lo <= r.start < hi]
+    if not onsets:
+        return []
+    floor = min(onsets)
+    return [r for r in rows if r.start < hi and r.end > lo and r.pitch < floor + params["bass_range"]]
+
+
 def _bass_weights(bass: list[Row], lo: int, hi: int, beat: int, params: dict) -> dict[int, float]:
     weights: dict[int, float] = defaultdict(float)
     for start in range(lo, hi, beat):
@@ -170,6 +179,7 @@ def review_chords(chords: list[dict], parts: dict[str, list[dict]], context: dic
         before[chord["bar"]].append((chord["tick"], pitch_class_of(chord["root"]), chord["quality"]))
     reviewed: list[dict] = []
     sources: dict[str, int] = defaultdict(int)
+    fallback: dict[str, int] = defaultdict(int)   # bars split on a second-half bass from a later part
     doubtful: list[int] = []
     changed: list[int] = []
     last: tuple | None = None
@@ -178,6 +188,7 @@ def review_chords(chords: list[dict], parts: dict[str, list[dict]], context: dic
         beat = ticks // bar["n_beats"]
         source = next((name for name in bass_order if any(r.onset for r in by_part[name][number])), None)
         bass = _bass_rows(by_part[source][number], params) if source else []
+        half_source = {0: source}
         harmony = [r for name, rows in by_part.items() if name not in params["melody_parts"] for r in rows[number]]
         melody = [r for name in params["melody_parts"] if name in by_part for r in by_part[name][number]]
         if not harmony and not melody:
@@ -200,10 +211,18 @@ def review_chords(chords: list[dict], parts: dict[str, list[dict]], context: dic
             halves = [(0, ticks, _top(whole))]
             if bar["n_beats"] >= params["split_min_beats"] and bass:
                 middle = (bar["n_beats"] // TWO) * beat
+                bass2 = bass
+                # The bass part rests in the second half: take that half's bass from the next part that plays there.
+                if params["bass_fallback"] and not any(r.end > middle for r in bass):
+                    for name in bass_order[bass_order.index(source) + 1:]:
+                        bass2 = _half_bass(by_part[name][number], middle, ticks, params)
+                        if bass2:
+                            half_source[middle] = name
+                            break
                 first = _bass_weights(bass, 0, middle, beat, params)
-                second = _bass_weights(bass, middle, ticks, beat, params)
+                second = _bass_weights(bass2, middle, ticks, beat, params)
                 r1, r2 = _top(first), _top(second)
-                downbeat = [r for r in bass if r.onset and middle <= r.start < middle + beat]
+                downbeat = [r for r in bass2 if r.onset and middle <= r.start < middle + beat]
                 lands = bool(downbeat) and min(r.pitch for r in downbeat) % SEMITONES_PER_OCTAVE == r2
                 if (lands and r1 is not None and r2 is not None and r1 != r2
                         and _share(first, r1) >= params["split_share"] and _share(second, r2) >= params["split_share"]):
@@ -218,18 +237,24 @@ def review_chords(chords: list[dict], parts: dict[str, list[dict]], context: dic
                 if len(ranked) > 1 and ranked[0][0] - ranked[1][0] < params["doubt_margin"] * total:
                     uncertain = True
                 segments.append((lo, root, quality, root_bass))
-            # A second half whose bass is a tone of the first chord is the same chord (alternating bass, fills).
+            # The two halves stay one chord when both get the same root, or when the bass alternates:
+            # the second half's bass is the first chord's third or fifth and the first half already plays it.
+            # A bass that moves to a new note on beat 3 and stays there is a chord change (B→F#, E→D).
             if len(segments) == TWO:
                 (_, root1, quality1, _), (_, root2, quality2, bass2) = segments
-                first_tones = {(root1 + i) % SEMITONES_PER_OCTAVE for i in CHORD_QUALITIES[quality1]["intervals"]}
-                if bass2 in first_tones or (root2, quality2) == (root1, quality1):
+                intervals = CHORD_QUALITIES[quality1]["intervals"][1:TRIAD_SIZE]
+                third_fifth = {(root1 + i) % SEMITONES_PER_OCTAVE for i in intervals}
+                alternating = bass2 in third_fifth and _share(first, bass2) >= params["alternate_share"]
+                if alternating or root2 == root1:
                     segments = segments[:1]
+            if len(segments) == TWO and segments[1][0] in half_source:
+                fallback[half_source[segments[1][0]]] += 1
             if uncertain:
                 doubtful.append(number)
         for lo, root, quality, root_bass in segments:
             root_name = spell_root(root, fifths).text
             slash = None
-            if source in params["inversion_parts"] and root_bass is not None and root_bass != root:
+            if half_source.get(lo, source) in params["inversion_parts"] and root_bass is not None and root_bass != root:
                 tones = chord_tone_spellings(root_name, quality)
                 slash = tones[root_bass].text if root_bass in tones else None
             reviewed.append({"bar": number, "tick": lo, "root": root_name, "quality": quality, "bass": slash,
@@ -244,6 +269,6 @@ def review_chords(chords: list[dict], parts: dict[str, list[dict]], context: dic
         a["end_t"] = b["start_t"]
     if reviewed:
         reviewed[-1]["end_t"] = round(bars[-1]["end_t"], TIME_DECIMALS)
-    summary = {"bass_parts": dict(sources), "changed_bars": changed, "doubtful_bars": doubtful,
+    summary = {"bass_parts": dict(sources), "bass_fallback": dict(fallback), "changed_bars": changed, "doubtful_bars": doubtful,
                "bars": len(bars), "chords_before": len(chords), "chords_after": len(reviewed)}
     return reviewed, summary

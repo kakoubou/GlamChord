@@ -970,7 +970,9 @@
      "type": "object",
      "additionalProperties": false,
      "required": [
+      "alternate_share",
       "bass_bonus",
+      "bass_fallback",
       "bass_missing_penalty",
       "bass_parts",
       "bass_range",
@@ -1006,6 +1008,9 @@
        "items": {
         "type": "string"
        }
+      },
+      "bass_fallback": {
+       "type": "boolean"
       },
       "inversion_parts": {
        "type": "array",
@@ -1044,6 +1049,9 @@
        "type": "integer"
       },
       "split_share": {
+       "type": "number"
+      },
+      "alternate_share": {
        "type": "number"
       },
       "qualities": {

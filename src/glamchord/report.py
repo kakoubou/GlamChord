@@ -89,6 +89,9 @@ def write_report(song_dir: Path, *, song_name: str, instruments: list[str], fail
         lines += ["", "### 和弦审核", "",
                   "按用户的规则逐小节重定：低音定根音，只用三和弦和七和弦，每小节都标，低音在小节中间明确换根音时才标两个。",
                   f"- 低音来源：{used or '无'}",
+                  *([("- 贝斯后半小节休止、改用其他声部低音而拆成两个和弦：" + "、".join(
+                      f"{stem_label(name)} {count} 小节" for name, count in review["bass_fallback"].items()))]
+                    if review.get("bass_fallback") else []),
                   f"- 改动的小节：{len(review['changed_bars'])} / {review['bars']}；和弦数 {review['chords_before']} → {review['chords_after']}",
                   "- 拿不准的小节（谱上和弦需要人工核对）：" + (_ranges(review["doubtful_bars"]) if review["doubtful_bars"] else "无")]
     if "notes" in chords_doc and chords_doc["notes"]:

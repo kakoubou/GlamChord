@@ -57,6 +57,49 @@ def test_root_change_on_beat_three_gives_two_chords(cfg):
     assert _labels(reviewed) == [(1, 1, "G", "maj", None), (1, 3, "A", "maj", None)]
 
 
+def test_bass_moving_to_the_fifth_with_new_harmony_gives_two_chords(cfg):
+    params = cfg["chords"]["review"]
+    # Bm for two beats, then F# for two beats (bass B then F#, the fifth of Bm): two chords, not one Bm.
+    piano = ([_note(1, 0, 47, 2), *_triad(1, 0, (71, 74, 78))]
+             + [_note(1, 2, 42, 2), *_triad(1, 2, (66, 70, 73))])
+    reviewed, _ = review_chords([_chord(1, 0, "B", "min")], {"piano": piano}, _context(1), params)
+    assert _labels(reviewed) == [(1, 1, "B", "min", None), (1, 3, "F#", "maj", None)]
+
+
+def test_bass_moving_to_the_seventh_gives_two_chords(cfg):
+    params = cfg["chords"]["review"]
+    # E for two beats, then D for two beats: two chords, not one E7.
+    piano = ([_note(1, 0, 40, 2), *_triad(1, 0, (64, 68, 71))]
+             + [_note(1, 2, 38, 2), *_triad(1, 2, (62, 66, 69))])
+    reviewed, _ = review_chords([_chord(1, 0, "E", "maj")], {"piano": piano}, _context(1), params)
+    assert _labels(reviewed) == [(1, 1, "E", "maj", None), (1, 3, "D", "maj", None)]
+
+
+def test_bass_alternating_root_and_fifth_in_both_halves_is_one_chord(cfg):
+    params = cfg["chords"]["review"]
+    # G struck on beat 1, then a bass G D D D with nothing above: the D already sounds in the first half,
+    # so the bar is one G chord with an alternating bass, even though the recognised chords say G then D.
+    piano = ([_note(1, 0, 43, 1), _note(1, 1, 38, 1), _note(1, 2, 38, 1), _note(1, 3, 38, 1)]
+             + _triad(1, 0, (67, 71, 74), 2))
+    recognised = [_chord(1, 0, "G", "maj"), _chord(1, 2, "D", "maj")]
+    reviewed, _ = review_chords(recognised, {"piano": piano}, _context(1), params)
+    assert [c[2] for c in _labels(reviewed)] == ["G"]
+
+
+def test_bass_resting_in_second_half_takes_the_keyboard_bass(cfg):
+    params = cfg["chords"]["review"]
+    # The bass part plays only E on beat 1; the piano moves its bass to D on beat 3 under a D chord: E then D.
+    bass = [_note(1, 0, 28, 1)]
+    piano = ([_note(1, 0, 40, 2), *_triad(1, 0, (64, 68, 71))]
+             + [_note(1, 2, 38, 2), *_triad(1, 2, (62, 66, 69))])
+    reviewed, summary = review_chords([_chord(1, 0, "E", "maj")], {"bass": bass, "piano": piano}, _context(1), params)
+    assert _labels(reviewed) == [(1, 1, "E", "maj", None), (1, 3, "D", "maj", None)]
+    assert summary["bass_fallback"] == {"piano": 1}
+    off, _ = review_chords([_chord(1, 0, "E", "maj")], {"bass": bass, "piano": piano}, _context(1),
+                           {**params, "bass_fallback": False})
+    assert [c[2] for c in _labels(off)] == ["E"]
+
+
 def test_inversion_written_only_from_bass_or_keyboard(cfg):
     params = cfg["chords"]["review"]
     # D major over F# in the bass.

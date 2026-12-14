@@ -219,6 +219,7 @@ chords:
   review:
     enabled: true
     bass_parts: [bass, piano, other, guitar]   # bass line from the first of these with notes in the bar
+    bass_fallback: true        # the bass part rests in a bar's second half: take that half's bass from the next of bass_parts
     inversion_parts: [bass, piano, other]      # slash chords only when the bass comes from one of these
     melody_parts: [vocals, violin]             # count for chord quality, weighted less
     melody_weight: 0.3
@@ -230,6 +231,8 @@ chords:
     split_min_beats: 4         # bars with fewer beats keep one chord
     split_share: 0.6           # each half's bass pitch class must hold this share of that half,
                                # and the second half's first beat must have a bass onset of that pitch class
+    alternate_share: 0.25      # a split stays one chord when the second half's bass is the first chord's
+                               # third or fifth and holds this share of the first half's bass (alternating bass)
     qualities: [maj, min, "7", maj7, min7, dim, hdim7]
     # Recognised qualities outside `qualities`, reduced to the nearest triad or seventh chord.
     reduce: {maj6: maj, min6: min, minmaj7: min, dim7: dim, aug: maj, sus2: maj, sus4: maj}
